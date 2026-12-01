@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust構文ドリル</title>
+<style>
+:root {
+  --bg: #f6f4f0;
+  --surface: #ffffff;
+  --surface-2: #efebe4;
+  --text: #1f1b16;
+  --muted: #6b6359;
+  --border: #e1dad0;
+  --accent: #c2410c;
+  --accent-hover: #a8380a;
+  --accent-ink: #ffffff;
+  --accent-soft: #fde9de;
+  --ok: #15803d;
+  --ok-soft: #dcfce7;
+  --ng: #b91c1c;
+  --ng-soft: #fee2e2;
+  --warn: #a16207;
+  --warn-soft: #fef3c7;
+  --bar-bg: #e7e1d8;
+  --code-bg: #1d1a17;
+  --code-border: #2f2a25;
+  --code-text: #eee8df;
+  --code-muted: #8d857a;
+  --c-kw: #ff9e64;
+  --c-ty: #7dcfff;
+  --c-str: #a5d68a;
+  --c-num: #f5c26b;
+  --c-mac: #d4a5ff;
+  --c-com: #7d766c;
+  --c-lbl: #ffb0b0;
+  --d-del: rgba(248, 81, 73, 0.16);
+  --d-del-mark: rgba(248, 81, 73, 0.55);
+  --d-ins: rgba(63, 185, 80, 0.16);
+  --d-ins-mark: rgba(63, 185, 80, 0.55);
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(31, 27, 22, 0.06), 0 2px 8px rgba(31, 27, 22, 0.04);
+  --sans: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, "Noto Sans JP", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, "BIZ UDGothic", "MS Gothic", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14120f;
+    --surface: #1d1a16;
+    --surface-2: #26221d;
+    --text: #ece6dd;
+    --muted: #a39a8e;
+    --border: #332d26;
+    --accent: #f07a3e;
+    --accent-hover: #ff8f57;
+    --accent-ink: #1a0d05;
+    --accent-soft: #3a2316;
+    --ok: #4ade80;
+    --ok-soft: #12301d;
+    --ng: #f87171;
+    --ng-soft: #3a1717;
+    --warn: #fbbf24;
+    --warn-soft: #362a0c;
+    --bar-bg: #2e2923;
+    --code-bg: #100e0c;
+    --code-border: #2a2520;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+header.site {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+.brand { display: flex; align-items: baseline; gap: 10px; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.02em; cursor: pointer; background: none; border: 0; color: inherit; padding: 0; font-family: inherit; }
+.brand .logo { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: 0.85rem; font-family: var(--mono); align-self: center; }
+.brand small { color: var(--muted); font-weight: 500; font-size: 0.8rem; }
+.streak-pill { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+.streak-pill b { color: var(--accent); font-size: 1rem; }
+main { padding: 24px 0 48px; }
+footer.site { border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; padding: 16px 0 32px; }
+footer.site p { margin: 0; }
+
+h1, h2, h3 { line-height: 1.35; margin: 0; }
+h2.section-title { font-size: 1rem; color: var(--muted); font-weight: 600; margin: 32px 0 12px; letter-spacing: 0.04em; }
+.muted { color: var(--muted); }
+p { margin: 0.4em 0; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.card + .card { margin-top: 12px; }
+
+button, .btn {
+  font: inherit;
+  font-size: 0.92rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 8px 14px;
+  cursor: pointer;
+  line-height: 1.4;
+  min-height: 38px;
+}
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+button.link { border: 0; background: none; padding: 4px 0; color: var(--muted); min-height: 0; }
+button.link:hover { color: var(--text); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+kbd { font-family: var(--mono); font-size: 0.78rem; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--surface-2); }
+
+/* ---------- top */
+.banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; }
+.banner .actions { margin: 0; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stat { background: var(--surface-2); border-radius: 10px; padding: 12px; }
+.stat b { display: block; font-size: 1.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat b small { font-size: 0.95rem; color: var(--muted); font-weight: 500; }
+.stat span { font-size: 0.8rem; color: var(--muted); }
+.today-note { margin-top: 12px; font-size: 0.88rem; }
+.unit-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.unit-head h3 { font-size: 1.2rem; }
+.meters { display: grid; gap: 8px; margin-top: 14px; }
+.meter { display: grid; grid-template-columns: 4.5em 1fr 6.5em; align-items: center; gap: 10px; font-size: 0.85rem; }
+.meter .num { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 8px; border-radius: 99px; background: var(--bar-bg); overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; }
+.bar .ok { background: var(--ok); }
+.bar .weak { background: var(--warn); }
+.bar .cur { background: var(--accent); transition: width 0.3s; }
+.legend { display: flex; gap: 14px; font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.upcoming { opacity: 0.6; }
+.upcoming ul { margin: 6px 0 0; padding-left: 1.2em; }
+details.settings summary { cursor: pointer; font-weight: 600; }
+.form-grid { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; align-items: center; margin-top: 14px; font-size: 0.9rem; }
+.form-grid input[type=number], .form-grid select { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); width: 7em; }
+.danger { color: var(--ng); }
+
+/* ---------- code */
+pre.code, .code-input, .diff {
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  background: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid var(--code-border);
+  border-radius: 10px;
+  tab-size: 4;
+}
+pre.code { margin: 0; padding: 14px 16px; overflow-x: auto; white-space: pre; }
+.c-kw { color: var(--c-kw); }
+.c-ty { color: var(--c-ty); }
+.c-str { color: var(--c-str); }
+.c-num { color: var(--c-num); }
+.c-mac { color: var(--c-mac); }
+.c-com { color: var(--c-com); font-style: italic; }
+.c-lbl { color: var(--c-lbl); }
+
+/* ---------- cards screen */
+.page-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.page-head h2 { font-size: 1.4rem; }
+.mcard h3 { font-size: 1rem; margin-bottom: 10px; }
+.mcard h3 .n { color: var(--accent); font-family: var(--mono); margin-right: 8px; }
+.mcard p { margin-top: 10px; font-size: 0.92rem; }
+.sticky-actions { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 30%); padding: 20px 0 12px; margin-top: 8px; }
+.sticky-actions .actions { margin: 0; }
+
+/* ---------- drill */
+.drill-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.88rem; }
+.drill-top .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.drill .bar { margin: 8px 0 18px; height: 6px; }
+.qmeta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.badge { font-size: 0.75rem; border-radius: 99px; padding: 1px 10px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
+.badge.mode { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+.badge.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+h2.prompt { font-size: 1.15rem; font-weight: 600; margin-bottom: 16px; }
+.stage-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+.timer { font-variant-numeric: tabular-nums; }
+.code-input {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  resize: vertical;
+  min-height: 9em;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+  caret-color: var(--accent);
+}
+.code-input::placeholder { color: var(--code-muted); }
+.hint { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+input.blank {
+  font: inherit;
+  color: var(--code-text);
+  background: rgba(255, 255, 255, 0.08);
+  border: 0;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 4px 4px 0 0;
+  padding: 0 4px;
+  margin: 0 1px;
+  box-sizing: content-box;
+  outline: none;
+}
+input.blank:focus { background: rgba(240, 122, 62, 0.22); }
+input.blank.ok { border-bottom-color: #4ade80; background: rgba(74, 222, 128, 0.15); }
+input.blank.ng { border-bottom-color: #f87171; background: rgba(248, 113, 113, 0.18); text-decoration: line-through; }
+input.blank.ng.editing { text-decoration: none; }
+.blank-ans { color: #4ade80; font-weight: 700; margin-left: 2px; }
+.read-answer { margin-top: 14px; }
+.read-answer label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+.read-answer input, .read-answer textarea { font-family: var(--mono); font-size: 1rem; width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.read-answer textarea { min-height: 6em; resize: vertical; }
+
+.verdict { display: flex; align-items: center; gap: 10px; border-radius: 10px; padding: 12px 16px; margin: 18px 0 12px; font-weight: 700; font-size: 1.05rem; }
+.verdict .sub { font-weight: 500; font-size: 0.88rem; }
+.verdict.ok { background: var(--ok-soft); color: var(--ok); }
+.verdict.close { background: var(--warn-soft); color: var(--warn); }
+.verdict.ng { background: var(--ng-soft); color: var(--ng); }
+.verdict .icon { font-size: 1.4rem; line-height: 1; }
+.note { font-size: 0.88rem; border-left: 3px solid var(--border); padding: 2px 0 2px 12px; margin: 8px 0; }
+.note.warn { border-color: var(--warn); }
+.note.good { border-color: var(--ok); }
+.explain { background: var(--surface-2); border-radius: 10px; padding: 12px 16px; margin-top: 12px; font-size: 0.92rem; }
+.explain b { color: var(--accent); margin-right: 6px; }
+.block-title { font-size: 0.8rem; color: var(--muted); margin: 14px 0 6px; display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; }
+.diff { padding: 10px 0; overflow-x: auto; }
+.dl { display: flex; white-space: pre; min-width: max-content; padding-right: 16px; }
+.dl .mk { flex: none; width: 2.2em; text-align: center; color: var(--code-muted); user-select: none; }
+.dl.del { background: var(--d-del); }
+.dl.ins { background: var(--d-ins); }
+.dl.del .mk { color: #f87171; }
+.dl.ins .mk { color: #4ade80; }
+.dl.eq .tx { color: var(--code-muted); }
+.dl mark { color: inherit; border-radius: 3px; padding: 0 1px; }
+.dl.del mark { background: var(--d-del-mark); }
+.dl.ins mark { background: var(--d-ins-mark); }
+.lg-del { color: var(--ng); }
+.lg-ins { color: var(--ok); }
+.output-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ---------- result */
+.score { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.score b { font-size: 2.6rem; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.miss-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.miss-list details { border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; background: var(--surface); }
+.miss-list summary { cursor: pointer; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.miss-list pre { margin-top: 10px; }
+.empty { text-align: center; padding: 28px 16px; color: var(--muted); }
+
+#toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 99px; font-size: 0.9rem;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: calc(100% - 32px);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 640px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .meter { grid-template-columns: 4em 1fr 5.5em; }
+  .output-pair { grid-template-columns: 1fr; }
+  .card { padding: 16px; }
+  .streak-pill span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <button class="brand" data-act="home" title="トップへ"><span class="logo">rs</span>Rust構文ドリル <small>v0.1</small></button>
+    <div class="streak-pill" id="streak-pill"></div>
+  </div>
+</header>
+<main><div class="wrap" id="app"></div></main>
+<footer class="site">
+  <div class="wrap">
+    <p>※ このドリルは Rust コンパイラを使いません。採点はコードの字句（トークン）を比べるだけで、<strong>コンパイルが通るかどうかは判定しません</strong>。空白・インデント・改行位置の違いは無視し、<code>mut</code> の有無・<code>;</code>・<code>..</code> と <code>..=</code> などは区別します。</p>
+  </div>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- BANK:START (tools/build.mjs が生成。直接編集しない) -->
+<script type="application/json" id="units-data">{"units":[{"id":"variables","title":"変数","summary":"let / mut / シャドーイング / 型注釈 / const","cards":[{"title":"let（不変の変数）","code":"let x = 5;","explain":"let で変数を作る。デフォルトで不変なので、あとから x = 6; と書くとエラー"},{"title":"mut（可変の変数）","code":"let mut x = 5;\nx = 6;","explain":"mut を付けると再代入できる。再代入の行には let を付けない"},{"title":"複合代入","code":"let mut total = 0;\ntotal += 5;\ntotal *= 2;","explain":"+= -= *= /= %= で「自分に足す」などを短く書ける（mut が必要）"},{"title":"シャドーイング","code":"let x = 5;\nlet x = x + 1;\n\nlet s = \"hello\";\nlet s = s.len();","explain":"同じ名前で let し直すと新しい変数で覆い隠す。型を変えてもよい"},{"title":"ブロックとシャドーイング","code":"let x = 5;\n{\n    let x = x * 2;\n    println!(\"{}\", x); // 10\n}\nprintln!(\"{}\", x);     // 5","explain":"{ } の中のシャドーイングはブロックを出ると元に戻る"},{"title":"型注釈","code":"let a: i32 = -5;\nlet b: u32 = 10;\nlet pi: f64 = 3.14;\nlet ok: bool = true;\nlet c: char = 'R';\nlet name: &str = \"Rust\";","explain":"名前の後ろに「: 型」。i=符号付き整数 / u=符号なし / f=小数。char は ' '、文字列は \" \""},{"title":"mut と型注釈","code":"let mut count: u32 = 0;","explain":"順番は let → mut → 名前 → : 型 → = 値"},{"title":"const（定数）","code":"const MAX_POINTS: u32 = 100_000;","explain":"型注釈が必須。名前は大文字スネークケース。mut は付けられない"},{"title":"タプルの分解","code":"let (w, h) = (640, 480);","explain":"( ) で囲むと複数の変数を一度に宣言できる"},{"title":"println! で表示","code":"let x = 5;\nprintln!(\"x = {}\", x);\nprintln!(\"x = {x}\");","explain":"マクロなので ! が必要。{} に後ろの引数が入る。{x} と直接書いてもよい"}]},{"id":"loops","title":"繰り返し","summary":"for（.. / ..= / 配列） / while / loop + break / continue","cards":[{"title":"for と範囲 ..","code":"for i in 0..5 {\n    println!(\"{}\", i);\n}","explain":"0..5 は 0, 1, 2, 3, 4。終わりの 5 は含まない"},{"title":"for と範囲 ..=","code":"for i in 1..=5 {\n    println!(\"{}\", i);\n}","explain":"1..=5 は 5 を含む。.. との1文字の違いに注意"},{"title":"配列を回す","code":"let a = [10, 20, 30];\nfor x in a {\n    println!(\"{}\", x);\n}\nfor x in a.iter() {\n    println!(\"{}\", x);\n}","explain":"添字なしで要素を順に取り出せる。.iter() は参照で回す"},{"title":"Vec を参照で回す","code":"let v = vec![1, 2, 3];\nfor x in &v {\n    println!(\"{}\", x);\n}","explain":"&v で回すとループの後も v を使える"},{"title":"逆順・とびとび","code":"for i in (1..4).rev() {\n    println!(\"{}\", i); // 3, 2, 1\n}\nfor i in (0..10).step_by(2) {\n    println!(\"{}\", i); // 0, 2, 4, 6, 8\n}","explain":"範囲にメソッドを付けるときは ( ) で囲む"},{"title":"番号付きで回す","code":"let names = [\"Alice\", \"Bob\"];\nfor (i, name) in names.iter().enumerate() {\n    println!(\"{}: {}\", i, name);\n}","explain":".enumerate() で (番号, 要素) のタプルが来る"},{"title":"while","code":"let mut n = 3;\nwhile n != 0 {\n    println!(\"{}\", n);\n    n -= 1;\n}","explain":"条件が true の間くり返す。条件に ( ) は不要"},{"title":"loop と break","code":"let mut count = 0;\nloop {\n    count += 1;\n    if count == 10 {\n        break;\n    }\n}","explain":"loop は無限ループ。break で抜ける"},{"title":"break で値を返す","code":"let mut counter = 0;\nlet result = loop {\n    counter += 1;\n    if counter == 10 {\n        break counter * 2;\n    }\n};","explain":"break 値; で loop 全体がその値になる。最後の }; の ; を忘れずに"},{"title":"continue","code":"for i in 0..10 {\n    if i % 2 == 0 {\n        continue;\n    }\n    println!(\"{}\", i);\n}","explain":"その回の残りを飛ばして次の回へ"},{"title":"ラベル付き break","code":"'outer: for i in 0..5 {\n    for j in 0..5 {\n        if i + j == 4 {\n            break 'outer;\n        }\n    }\n}","explain":"'outer: を付けたループまで一気に抜けられる"}]}],"upcoming":["条件分岐 if / match","関数","所有権の初歩","文字列と println! の書式"]}</script>
+<script type="application/json" id="bank-data">[{"id":"var-let-1","unit":"variables","mode":["shakyo","fill"],"prompt":"不変の変数 x を宣言して 5 を束縛せよ","code":"let x = 5;","explain":"let で作る変数は最初から不変（イミュータブル）。文の終わりは ; で閉じる","tags":["let"],"fill":"⟦let⟧ x = 5;"},{"id":"var-let-2","unit":"variables","mode":["shakyo","fill"],"prompt":"不変の変数 age を宣言して 20 を束縛せよ","code":"let age = 20;","explain":"let で作る変数は最初から不変（イミュータブル）。文の終わりは ; で閉じる","tags":["let"],"fill":"let age = 20⟦;⟧"},{"id":"var-let-3","unit":"variables","mode":["shakyo","fill"],"prompt":"不変の変数 score を宣言して 100 を束縛せよ","code":"let score = 100;","explain":"let で作る変数は最初から不変（イミュータブル）。文の終わりは ; で閉じる","tags":["let"],"fill":"⟦let⟧ score = 100⟦;⟧"},{"id":"var-let-4","unit":"variables","mode":["shakyo","fill"],"prompt":"不変の変数 count を宣言して 0 を束縛せよ","code":"let count = 0;","explain":"let で作る変数は最初から不変（イミュータブル）。文の終わりは ; で閉じる","tags":["let"],"fill":"⟦let⟧ count = 0;"},{"id":"var-mut-1","unit":"variables","mode":["shakyo","fill"],"prompt":"あとから変更できる変数 x を 5 で宣言せよ","code":"let mut x = 5;","explain":"mut を付けると可変（ミュータブル）になり、あとから値を書き換えられる","tags":["let","mut"],"fill":"let ⟦mut⟧ x = 5;"},{"id":"var-mut-2","unit":"variables","mode":["shakyo","fill"],"prompt":"あとから変更できる変数 hp を 100 で宣言せよ","code":"let mut hp = 100;","explain":"mut を付けると可変（ミュータブル）になり、あとから値を書き換えられる","tags":["let","mut"],"fill":"⟦let⟧ ⟦mut⟧ hp = 100;"},{"id":"var-mut-3","unit":"variables","mode":["shakyo","fill"],"prompt":"あとから変更できる変数 total を 0 で宣言せよ","code":"let mut total = 0;","explain":"mut を付けると可変（ミュータブル）になり、あとから値を書き換えられる","tags":["let","mut"],"fill":"let ⟦mut⟧ total = 0;"},{"id":"var-mut-4","unit":"variables","mode":["shakyo","fill"],"prompt":"あとから変更できる変数 speed を 30 で宣言せよ","code":"let mut speed = 30;","explain":"mut を付けると可変（ミュータブル）になり、あとから値を書き換えられる","tags":["let","mut"],"fill":"⟦let⟧ ⟦mut⟧ speed = 30;"},{"id":"var-mut-assign-1","unit":"variables","mode":["shakyo","fill"],"prompt":"可変の変数 x を 5 で宣言し、次の行で 10 を代入し直せ","code":"let mut x = 5;\nx = 10;","explain":"再代入は「変数名 = 値;」だけ。2行目に let を付けるとシャドーイングという別物になる","tags":["mut"],"fill":"let ⟦mut⟧ x = 5;\nx = 10;"},{"id":"var-mut-assign-2","unit":"variables","mode":["shakyo","fill"],"prompt":"可変の変数 hp を 100 で宣言し、次の行で 80 を代入し直せ","code":"let mut hp = 100;\nhp = 80;","explain":"再代入は「変数名 = 値;」だけ。2行目に let を付けるとシャドーイングという別物になる","tags":["mut"],"fill":"let mut hp = 100;\n⟦hp⟧ = 80;"},{"id":"var-mut-assign-3","unit":"variables","mode":["shakyo","fill"],"prompt":"可変の変数 level を 1 で宣言し、次の行で 2 を代入し直せ","code":"let mut level = 1;\nlevel = 2;","explain":"再代入は「変数名 = 値;」だけ。2行目に let を付けるとシャドーイングという別物になる","tags":["mut"],"fill":"⟦let mut⟧ level = 1;\nlevel = 2;"},{"id":"var-compound-1","unit":"variables","mode":["shakyo","fill"],"prompt":"可変の変数 total を 0 で宣言し、複合代入 += で total に 5 を足せ","code":"let mut total = 0;\ntotal += 5;","explain":"total += 5; は total = total + 5; の省略形。mut が必要","tags":["mut","複合代入"],"fill":"let mut total = 0;\ntotal ⟦+=⟧ 5;"},{"id":"var-compound-2","unit":"variables","mode":["shakyo","fill"],"prompt":"可変の変数 hp を 100 で宣言し、複合代入 -= で hp から 30 を引け","code":"let mut hp = 100;\nhp -= 30;","explain":"hp -= 30; は hp = hp - 30; の省略形。mut が必要","tags":["mut","複合代入"],"fill":"let ⟦mut⟧ hp = 100;\nhp ⟦-=⟧ 30;"},{"id":"var-compound-3","unit":"variables","mode":["shakyo","fill"],"prompt":"可変の変数 price を 200 で宣言し、複合代入 *= で price を 2 倍にせよ","code":"let mut price = 200;\nprice *= 2;","explain":"price *= 2; は price = price * 2; の省略形。mut が必要","tags":["mut","複合代入"],"fill":"let mut price = 200;\nprice ⟦*=⟧ 2;"},{"id":"var-shadow-1","unit":"variables","mode":["shakyo","fill"],"prompt":"x を 5 で宣言し、同じ名前で let し直して（シャドーイング） x + 1 の値にせよ","code":"let x = 5;\nlet x = x + 1;","explain":"もう一度 let を書くと、同じ名前の新しい変数で前の変数を覆い隠す。mut は要らない","tags":["let","シャドーイング"],"fill":"let x = 5;\n⟦let⟧ x = x + 1;"},{"id":"var-shadow-2","unit":"variables","mode":["shakyo","fill"],"prompt":"n を 10 で宣言し、同じ名前で let し直して（シャドーイング） n * 2 の値にせよ","code":"let n = 10;\nlet n = n * 2;","explain":"もう一度 let を書くと、同じ名前の新しい変数で前の変数を覆い隠す。mut は要らない","tags":["let","シャドーイング"],"fill":"let n = 10;\n⟦let⟧ n = ⟦n⟧ * 2;"},{"id":"var-shadow-3","unit":"variables","mode":["shakyo","fill"],"prompt":"len を 3 で宣言し、同じ名前で let し直して（シャドーイング） len - 1 の値にせよ","code":"let len = 3;\nlet len = len - 1;","explain":"もう一度 let を書くと、同じ名前の新しい変数で前の変数を覆い隠す。mut は要らない","tags":["let","シャドーイング"],"fill":"let len = 3;\n⟦let⟧ len = len - 1;"},{"id":"var-shadow-type-1","unit":"variables","mode":["shakyo","fill"],"prompt":"spaces に文字列 \"   \" を束縛し、同じ名前でその長さ（.len()）に置き換えよ","code":"let spaces = \"   \";\nlet spaces = spaces.len();","explain":"シャドーイングなら型を変えて同じ名前を使い回せる（&str → usize）。let mut で同じことをするとエラー","tags":["シャドーイング","型"],"fill":"let spaces = \"   \";\n⟦let⟧ spaces = spaces.len();"},{"id":"var-shadow-type-2","unit":"variables","mode":["shakyo","fill"],"prompt":"name に文字列 \"rust\" を束縛し、同じ名前でその長さ（.len()）に置き換えよ","code":"let name = \"rust\";\nlet name = name.len();","explain":"シャドーイングなら型を変えて同じ名前を使い回せる（&str → usize）。let mut で同じことをするとエラー","tags":["シャドーイング","型"],"fill":"let name = \"rust\";\nlet name = name⟦.len()⟧;"},{"id":"var-shadow-type-3","unit":"variables","mode":["shakyo","fill"],"prompt":"text に文字列 \"hello\" を束縛し、同じ名前でその長さ（.len()）に置き換えよ","code":"let text = \"hello\";\nlet text = text.len();","explain":"シャドーイングなら型を変えて同じ名前を使い回せる（&str → usize）。let mut で同じことをするとエラー","tags":["シャドーイング","型"],"fill":"let text = \"hello\";\n⟦let⟧ text = text⟦.len()⟧;"},{"id":"var-block-shadow-1","unit":"variables","mode":["shakyo","fill"],"prompt":"x = 5 を宣言し、ブロック { } の中だけ x を 2 倍にシャドーイングして表示、ブロックの外でも x を表示せよ","code":"let x = 5;\n{\n    let x = x * 2;\n    println!(\"{}\", x);\n}\nprintln!(\"{}\", x);","explain":"ブロック内のシャドーイングはブロックを出ると消える。表示は 10 → 5","tags":["シャドーイング","スコープ","println!"],"fill":"let x = 5;\n{\n    ⟦let⟧ x = x * 2;\n    println!(\"{}\", x);\n}\nprintln!(\"{}\", x);"},{"id":"var-block-shadow-2","unit":"variables","mode":["shakyo","fill"],"prompt":"y = 3 を宣言し、ブロック { } の中だけ y を 10 倍にシャドーイングして表示、ブロックの外でも y を表示せよ","code":"let y = 3;\n{\n    let y = y * 10;\n    println!(\"{}\", y);\n}\nprintln!(\"{}\", y);","explain":"ブロック内のシャドーイングはブロックを出ると消える。表示は 30 → 3","tags":["シャドーイング","スコープ","println!"],"fill":"let y = 3;\n⟦{⟧\n    let y = y * 10;\n    println!(\"{}\", y);\n⟦}⟧\nprintln!(\"{}\", y);"},{"id":"var-block-shadow-3","unit":"variables","mode":["shakyo","fill"],"prompt":"z = 7 を宣言し、ブロック { } の中だけ z を 3 倍にシャドーイングして表示、ブロックの外でも z を表示せよ","code":"let z = 7;\n{\n    let z = z * 3;\n    println!(\"{}\", z);\n}\nprintln!(\"{}\", z);","explain":"ブロック内のシャドーイングはブロックを出ると消える。表示は 21 → 7","tags":["シャドーイング","スコープ","println!"],"fill":"let z = 7;\n{\n    ⟦let⟧ z = z * 3;\n    println!(\"{}\", z);\n}\nprintln!(\"{}\", z);"},{"id":"var-annot-int-1","unit":"variables","mode":["shakyo","fill"],"prompt":"型 i32（32ビット符号付き整数）を明示して、変数 x を 5 で宣言せよ","code":"let x: i32 = 5;","explain":"変数名の直後に「: 型」。i は符号付き（マイナス可）、u は符号なし、数字はビット数","tags":["型注釈","整数"],"fill":"let x: ⟦i32⟧ = 5;"},{"id":"var-annot-int-2","unit":"variables","mode":["shakyo","fill"],"prompt":"型 u32（32ビット符号なし整数）を明示して、変数 count を 10 で宣言せよ","code":"let count: u32 = 10;","explain":"変数名の直後に「: 型」。i は符号付き（マイナス可）、u は符号なし、数字はビット数","tags":["型注釈","整数"],"fill":"let count⟦:⟧ u32 = 10;"},{"id":"var-annot-int-3","unit":"variables","mode":["shakyo","fill"],"prompt":"型 i32（32ビット符号付き整数）を明示して、変数 temp を -3 で宣言せよ","code":"let temp: i32 = -3;","explain":"変数名の直後に「: 型」。i は符号付き（マイナス可）、u は符号なし、数字はビット数","tags":["型注釈","整数"],"fill":"let temp⟦:⟧ ⟦i32⟧ = -3;"},{"id":"var-annot-int-4","unit":"variables","mode":["shakyo","fill"],"prompt":"型 u64（64ビット符号なし整数）を明示して、変数 id を 42 で宣言せよ","code":"let id: u64 = 42;","explain":"変数名の直後に「: 型」。i は符号付き（マイナス可）、u は符号なし、数字はビット数","tags":["型注釈","整数"],"fill":"let id: ⟦u64⟧ = 42;"},{"id":"var-annot-float-1","unit":"variables","mode":["shakyo","fill"],"prompt":"小数の型 f64 を明示して、変数 pi を 3.14 で宣言せよ","code":"let pi: f64 = 3.14;","explain":"小数は f64（標準）と f32。型を書かずに 3.14 と書くと f64 になる","tags":["型注釈","小数"],"fill":"let pi: ⟦f64⟧ = 3.14;"},{"id":"var-annot-float-2","unit":"variables","mode":["shakyo","fill"],"prompt":"小数の型 f32 を明示して、変数 rate を 0.5 で宣言せよ","code":"let rate: f32 = 0.5;","explain":"小数は f64（標準）と f32。型を書かずに 3.14 と書くと f64 になる","tags":["型注釈","小数"],"fill":"let rate⟦:⟧ ⟦f32⟧ = 0.5;"},{"id":"var-annot-float-3","unit":"variables","mode":["shakyo","fill"],"prompt":"小数の型 f64 を明示して、変数 height を 1.75 で宣言せよ","code":"let height: f64 = 1.75;","explain":"小数は f64（標準）と f32。型を書かずに 3.14 と書くと f64 になる","tags":["型注釈","小数"],"fill":"let height: ⟦f64⟧ = 1.75;"},{"id":"var-annot-bool-char-1","unit":"variables","mode":["shakyo","fill"],"prompt":"bool 型を明示して、変数 is_ok を true で宣言せよ","code":"let is_ok: bool = true;","explain":"bool は true / false。char はシングルクォートで1文字（'R'）。ダブルクォートは文字列","tags":["型注釈","bool","char"],"fill":"let is_ok: ⟦bool⟧ = true;"},{"id":"var-annot-bool-char-2","unit":"variables","mode":["shakyo","fill"],"prompt":"bool 型を明示して、変数 done を false で宣言せよ","code":"let done: bool = false;","explain":"bool は true / false。char はシングルクォートで1文字（'R'）。ダブルクォートは文字列","tags":["型注釈","bool","char"],"fill":"let done: bool = ⟦false⟧;"},{"id":"var-annot-bool-char-3","unit":"variables","mode":["shakyo","fill"],"prompt":"char 型を明示して、変数 initial を1文字 'R' で宣言せよ","code":"let initial: char = 'R';","explain":"bool は true / false。char はシングルクォートで1文字（'R'）。ダブルクォートは文字列","tags":["型注釈","bool","char"],"fill":"let initial: ⟦char⟧ = 'R';"},{"id":"var-mut-annot-1","unit":"variables","mode":["shakyo","fill"],"prompt":"型 u32 を明示した可変の変数 count を 0 で宣言せよ","code":"let mut count: u32 = 0;","explain":"順番は let → mut → 名前 → : 型 → = 値。mut は名前の前、型は名前の後ろ","tags":["mut","型注釈"],"fill":"let ⟦mut⟧ count: u32 = 0;"},{"id":"var-mut-annot-2","unit":"variables","mode":["shakyo","fill"],"prompt":"型 i64 を明示した可変の変数 balance を 1000 で宣言せよ","code":"let mut balance: i64 = 1000;","explain":"順番は let → mut → 名前 → : 型 → = 値。mut は名前の前、型は名前の後ろ","tags":["mut","型注釈"],"fill":"let ⟦mut⟧ balance⟦:⟧ i64 = 1000;"},{"id":"var-mut-annot-3","unit":"variables","mode":["shakyo","fill"],"prompt":"型 f64 を明示した可変の変数 ratio を 1.0 で宣言せよ","code":"let mut ratio: f64 = 1.0;","explain":"順番は let → mut → 名前 → : 型 → = 値。mut は名前の前、型は名前の後ろ","tags":["mut","型注釈"],"fill":"let mut ratio⟦:⟧ ⟦f64⟧ = 1.0;"},{"id":"var-str-1","unit":"variables","mode":["shakyo","fill"],"prompt":"文字列スライス型 &str を明示して、name に \"Rust\" を束縛せよ","code":"let name: &str = \"Rust\";","explain":"\"...\" で書いた文字列リテラルの型は &str。& を忘れやすい","tags":["型注釈","&str"],"fill":"let name: ⟦&str⟧ = \"Rust\";"},{"id":"var-str-2","unit":"variables","mode":["shakyo","fill"],"prompt":"文字列スライス型 &str を明示して、greeting に \"hello\" を束縛せよ","code":"let greeting: &str = \"hello\";","explain":"\"...\" で書いた文字列リテラルの型は &str。& を忘れやすい","tags":["型注釈","&str"],"fill":"let greeting: ⟦&⟧str = \"hello\";"},{"id":"var-str-3","unit":"variables","mode":["shakyo","fill"],"prompt":"文字列スライス型 &str を明示して、lang に \"日本語\" を束縛せよ","code":"let lang: &str = \"日本語\";","explain":"\"...\" で書いた文字列リテラルの型は &str。& を忘れやすい","tags":["型注釈","&str"],"fill":"let lang: ⟦&str⟧ = \"日本語\";"},{"id":"var-const-1","unit":"variables","mode":["shakyo","fill"],"prompt":"型 u32 の定数 MAX_POINTS を 100_000 で定義せよ","code":"const MAX_POINTS: u32 = 100_000;","explain":"const は型注釈が必須。名前は大文字スネークケース。mut は付けられない。100_000 の _ は読みやすさ用","tags":["const"],"fill":"⟦const⟧ MAX_POINTS: u32 = 100_000;"},{"id":"var-const-2","unit":"variables","mode":["shakyo","fill"],"prompt":"型 i32 の定数 MAX_HP を 999 で定義せよ","code":"const MAX_HP: i32 = 999;","explain":"const は型注釈が必須。名前は大文字スネークケース。mut は付けられない。100_000 の _ は読みやすさ用","tags":["const"],"fill":"const MAX_HP: ⟦i32⟧ = 999;"},{"id":"var-const-3","unit":"variables","mode":["shakyo","fill"],"prompt":"型 f64 の定数 GRAVITY を 9.8 で定義せよ","code":"const GRAVITY: f64 = 9.8;","explain":"const は型注釈が必須。名前は大文字スネークケース。mut は付けられない。100_000 の _ は読みやすさ用","tags":["const"],"fill":"⟦const⟧ GRAVITY⟦:⟧ f64 = 9.8;"},{"id":"var-const-use-1","unit":"variables","mode":["shakyo","fill"],"prompt":"u32 の定数 LIMIT = 10 を定義し、LIMIT * 2 の値で変数 x を宣言せよ","code":"const LIMIT: u32 = 10;\nlet x = LIMIT * 2;","explain":"定数は普通の値と同じように式の中で使える","tags":["const","let"],"fill":"⟦const⟧ LIMIT: ⟦u32⟧ = 10;\nlet x = LIMIT * 2;"},{"id":"var-const-use-2","unit":"variables","mode":["shakyo","fill"],"prompt":"u32 の定数 SECONDS_PER_MINUTE = 60 を定義し、SECONDS_PER_MINUTE * 3 の値で変数 total を宣言せよ","code":"const SECONDS_PER_MINUTE: u32 = 60;\nlet total = SECONDS_PER_MINUTE * 3;","explain":"定数は普通の値と同じように式の中で使える","tags":["const","let"],"fill":"const SECONDS_PER_MINUTE: u32 = 60;\n⟦let⟧ total = SECONDS_PER_MINUTE * 3;"},{"id":"var-const-use-3","unit":"variables","mode":["shakyo","fill"],"prompt":"u32 の定数 MAX_LEVEL = 99 を定義し、MAX_LEVEL / 3 の値で変数 third を宣言せよ","code":"const MAX_LEVEL: u32 = 99;\nlet third = MAX_LEVEL / 3;","explain":"定数は普通の値と同じように式の中で使える","tags":["const","let"],"fill":"⟦const⟧ MAX_LEVEL: ⟦u32⟧ = 99;\nlet third = MAX_LEVEL / 3;"},{"id":"var-tuple-1","unit":"variables","mode":["shakyo","fill"],"prompt":"タプルの分解で a に 1、b に 2 を1行でまとめて束縛せよ","code":"let (a, b) = (1, 2);","explain":"let (a, b) = (1, 2); のように ( ) で囲むと複数の変数を一度に宣言できる（パターンによる分解）","tags":["let","タプル"],"fill":"let ⟦(⟧a, b⟦)⟧ = (1, 2);"},{"id":"var-tuple-2","unit":"variables","mode":["shakyo","fill"],"prompt":"タプルの分解で x に 10、y に 20 を1行でまとめて束縛せよ","code":"let (x, y) = (10, 20);","explain":"let (a, b) = (1, 2); のように ( ) で囲むと複数の変数を一度に宣言できる（パターンによる分解）","tags":["let","タプル"],"fill":"let (x⟦,⟧ y) = (10, 20);"},{"id":"var-tuple-3","unit":"variables","mode":["shakyo","fill"],"prompt":"タプルの分解で w に 640、h に 480 を1行でまとめて束縛せよ","code":"let (w, h) = (640, 480);","explain":"let (a, b) = (1, 2); のように ( ) で囲むと複数の変数を一度に宣言できる（パターンによる分解）","tags":["let","タプル"],"fill":"let ⟦(⟧w, h⟦)⟧ = (640, 480);"},{"id":"var-println-1","unit":"variables","mode":["shakyo","fill"],"prompt":"x を 5 で宣言し、println! の {} を使って「x = 5」と表示せよ","code":"let x = 5;\nprintln!(\"x = {}\", x);","explain":"println! はマクロなので ! が必要。文字列中の {} の位置に、後ろの引数が順番に入る","tags":["let","println!"],"fill":"let x = 5;\n⟦println!⟧(\"x = {}\", x);"},{"id":"var-println-2","unit":"variables","mode":["shakyo","fill"],"prompt":"age を 20 で宣言し、println! の {} を使って「age = 20」と表示せよ","code":"let age = 20;\nprintln!(\"age = {}\", age);","explain":"println! はマクロなので ! が必要。文字列中の {} の位置に、後ろの引数が順番に入る","tags":["let","println!"],"fill":"let age = 20;\nprintln!(\"age = ⟦{}⟧\", age);"},{"id":"var-println-3","unit":"variables","mode":["shakyo","fill"],"prompt":"score を 88 で宣言し、println! の {} を使って「score = 88」と表示せよ","code":"let score = 88;\nprintln!(\"score = {}\", score);","explain":"println! はマクロなので ! が必要。文字列中の {} の位置に、後ろの引数が順番に入る","tags":["let","println!"],"fill":"let score = 88;\nprintln⟦!⟧(\"score = {}\", score);"},{"id":"var-println-inline-1","unit":"variables","mode":["shakyo","fill"],"prompt":"x を 5 で宣言し、{x} のように変数名を直接埋め込んで「x = 5」と表示せよ","code":"let x = 5;\nprintln!(\"x = {x}\");","explain":"{変数名} と書けば文字列に変数を直接埋め込める。後ろに引数を並べなくてよい","tags":["let","println!"],"fill":"let x = 5;\nprintln!(\"x = ⟦{x}⟧\");"},{"id":"var-println-inline-2","unit":"variables","mode":["shakyo","fill"],"prompt":"hp を 100 で宣言し、{hp} のように変数名を直接埋め込んで「hp = 100」と表示せよ","code":"let hp = 100;\nprintln!(\"hp = {hp}\");","explain":"{変数名} と書けば文字列に変数を直接埋め込める。後ろに引数を並べなくてよい","tags":["let","println!"],"fill":"let hp = 100;\n⟦println!⟧(\"hp = {hp}\");"},{"id":"var-println-inline-3","unit":"variables","mode":["shakyo","fill"],"prompt":"name を \"Ferris\" で宣言し、{name} のように変数名を直接埋め込んで「name = Ferris」と表示せよ","code":"let name = \"Ferris\";\nprintln!(\"name = {name}\");","explain":"{変数名} と書けば文字列に変数を直接埋め込める。後ろに引数を並べなくてよい","tags":["let","println!"],"fill":"let name = \"Ferris\";\nprintln!(\"name = ⟦{name}⟧\");"},{"id":"var-mut-print-1","unit":"variables","mode":["shakyo","fill"],"prompt":"可変の x を 5 で宣言して表示し、6 を代入してもう一度表示せよ","code":"let mut x = 5;\nprintln!(\"{}\", x);\nx = 6;\nprintln!(\"{}\", x);","explain":"The Book の最初の mut の例。mut がないと 3 行目でコンパイルエラーになる","tags":["mut","println!"],"fill":"let ⟦mut⟧ x = 5;\nprintln!(\"{}\", x);\nx = 6;\nprintln!(\"{}\", x);"},{"id":"var-mut-print-2","unit":"variables","mode":["shakyo","fill"],"prompt":"可変の count を 1 で宣言して表示し、2 を代入してもう一度表示せよ","code":"let mut count = 1;\nprintln!(\"{}\", count);\ncount = 2;\nprintln!(\"{}\", count);","explain":"The Book の最初の mut の例。mut がないと 3 行目でコンパイルエラーになる","tags":["mut","println!"],"fill":"let ⟦mut⟧ count = 1;\nprintln!(\"{}\", count);\n⟦count⟧ = 2;\nprintln!(\"{}\", count);"},{"id":"var-mut-print-3","unit":"variables","mode":["shakyo","fill"],"prompt":"可変の hp を 50 で宣言して表示し、40 を代入してもう一度表示せよ","code":"let mut hp = 50;\nprintln!(\"{}\", hp);\nhp = 40;\nprintln!(\"{}\", hp);","explain":"The Book の最初の mut の例。mut がないと 3 行目でコンパイルエラーになる","tags":["mut","println!"],"fill":"let ⟦mut⟧ hp = 50;\nprintln!(\"{}\", hp);\nhp = 40;\nprintln!(\"{}\", hp);"},{"id":"var-r-shadow-1","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let x = 5;\nlet x = x + 1;\nlet x = x * 2;\nprintln!(\"{}\", x);","explain":"x は 5 → 6 → 12 と、let のたびに新しい x で覆い隠される","tags":["シャドーイング"],"answer":"12"},{"id":"var-r-shadow-2","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let x = 10;\nlet x = x - 3;\nlet x = x * 3;\nprintln!(\"{}\", x);","explain":"x は 10 → 7 → 21 と、let のたびに新しい x で覆い隠される","tags":["シャドーイング"],"answer":"21"},{"id":"var-r-shadow-3","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let x = 4;\nlet x = x * 4;\nlet x = x + 1;\nprintln!(\"{}\", x);","explain":"x は 4 → 16 → 17 と、let のたびに新しい x で覆い隠される","tags":["シャドーイング"],"answer":"17"},{"id":"var-r-block-1","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let x = 5;\n{\n    let x = x * 2;\n    println!(\"{}\", x);\n}\nprintln!(\"{}\", x);","explain":"ブロック内の x は 10。ブロックを出るとシャドーイングが終わり、元の x = 5 に戻る","tags":["シャドーイング","スコープ"],"answer":"10\n5"},{"id":"var-r-block-2","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let x = 3;\n{\n    let x = x * 10;\n    println!(\"{}\", x);\n}\nprintln!(\"{}\", x);","explain":"ブロック内の x は 30。ブロックを出るとシャドーイングが終わり、元の x = 3 に戻る","tags":["シャドーイング","スコープ"],"answer":"30\n3"},{"id":"var-r-block-3","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let x = 7;\n{\n    let x = x * 3;\n    println!(\"{}\", x);\n}\nprintln!(\"{}\", x);","explain":"ブロック内の x は 21。ブロックを出るとシャドーイングが終わり、元の x = 7 に戻る","tags":["シャドーイング","スコープ"],"answer":"21\n7"},{"id":"var-r-compound-1","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut a = 10;\na += 5;\na *= 2;\na -= 1;\nprintln!(\"{}\", a);","explain":"10 → 15 → 30 → 29","tags":["mut","複合代入"],"answer":"29"},{"id":"var-r-compound-2","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut a = 3;\na += 4;\na *= 3;\na -= 1;\nprintln!(\"{}\", a);","explain":"3 → 7 → 21 → 20","tags":["mut","複合代入"],"answer":"20"},{"id":"var-r-compound-3","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut a = 0;\na += 7;\na *= 2;\na -= 4;\nprintln!(\"{}\", a);","explain":"0 → 7 → 14 → 10","tags":["mut","複合代入"],"answer":"10"},{"id":"var-r-len-1","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let s = \"hello\";\nlet s = s.len();\nlet s = s * 2;\nprintln!(\"{}\", s);","explain":"\"hello\" の長さは 5（usize）。それを 2 倍して 10","tags":["シャドーイング","型"],"answer":"10"},{"id":"var-r-len-2","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let s = \"rust\";\nlet s = s.len();\nlet s = s * 2;\nprintln!(\"{}\", s);","explain":"\"rust\" の長さは 4（usize）。それを 2 倍して 8","tags":["シャドーイング","型"],"answer":"8"},{"id":"var-r-len-3","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let s = \"ferris!\";\nlet s = s.len();\nlet s = s * 2;\nprintln!(\"{}\", s);","explain":"\"ferris!\" の長さは 7（usize）。それを 2 倍して 14","tags":["シャドーイング","型"],"answer":"14"},{"id":"var-r-const-1","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"const N: i32 = 3;\nlet x = N * N + 1;\nprintln!(\"{}\", x);","explain":"3 * 3 + 1 = 10（掛け算が先）","tags":["const"],"answer":"10"},{"id":"var-r-const-2","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"const N: i32 = 4;\nlet x = N * N + 2;\nprintln!(\"{}\", x);","explain":"4 * 4 + 2 = 18（掛け算が先）","tags":["const"],"answer":"18"},{"id":"var-r-const-3","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"const N: i32 = 6;\nlet x = N * N + 4;\nprintln!(\"{}\", x);","explain":"6 * 6 + 4 = 40（掛け算が先）","tags":["const"],"answer":"40"},{"id":"var-r-intdiv-1","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let a = 7;\nlet b = 2;\nprintln!(\"{}\", a / b);","explain":"整数どうしの / は小数点以下を切り捨て、% は割り算の余り","tags":["整数","演算"],"answer":"3"},{"id":"var-r-intdiv-2","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let a = 10;\nlet b = 3;\nprintln!(\"{}\", a % b);","explain":"整数どうしの / は小数点以下を切り捨て、% は割り算の余り","tags":["整数","演算"],"answer":"1"},{"id":"var-r-intdiv-3","unit":"variables","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let a = 9;\nlet b = 4;\nprintln!(\"{}\", a / b);","explain":"整数どうしの / は小数点以下を切り捨て、% は割り算の余り","tags":["整数","演算"],"answer":"2"},{"id":"loop-for-range-1","unit":"loops","mode":["shakyo","fill"],"prompt":"for と範囲 0..5 で、i を 0 から 4 まで1行ずつ表示せよ（5 は含まない）","code":"for i in 0..5 {\n    println!(\"{}\", i);\n}","explain":"0..5 は「0 以上 5 未満」。終わりの 5 は含まない","tags":["for","範囲"],"fill":"for i ⟦in⟧ 0..5 {\n    println!(\"{}\", i);\n}"},{"id":"loop-for-range-2","unit":"loops","mode":["shakyo","fill"],"prompt":"for と範囲 1..10 で、n を 1 から 9 まで1行ずつ表示せよ（10 は含まない）","code":"for n in 1..10 {\n    println!(\"{}\", n);\n}","explain":"1..10 は「1 以上 10 未満」。終わりの 10 は含まない","tags":["for","範囲"],"fill":"for n in 1⟦..⟧10 {\n    println!(\"{}\", n);\n}"},{"id":"loop-for-range-3","unit":"loops","mode":["shakyo","fill"],"prompt":"for と範囲 0..3 で、k を 0 から 2 まで1行ずつ表示せよ（3 は含まない）","code":"for k in 0..3 {\n    println!(\"{}\", k);\n}","explain":"0..3 は「0 以上 3 未満」。終わりの 3 は含まない","tags":["for","範囲"],"fill":"⟦for⟧ k ⟦in⟧ 0..3 {\n    println!(\"{}\", k);\n}"},{"id":"loop-for-incl-1","unit":"loops","mode":["shakyo","fill"],"prompt":"for と範囲で、i を 1 から 5 まで（5 も含めて）1行ずつ表示せよ","code":"for i in 1..=5 {\n    println!(\"{}\", i);\n}","explain":"1..=5 は 5 を含む。..= と .. は1文字違いで結果が変わる","tags":["for","範囲","..="],"fill":"for i in 1⟦..=⟧5 {\n    println!(\"{}\", i);\n}"},{"id":"loop-for-incl-2","unit":"loops","mode":["shakyo","fill"],"prompt":"for と範囲で、day を 1 から 7 まで（7 も含めて）1行ずつ表示せよ","code":"for day in 1..=7 {\n    println!(\"{}\", day);\n}","explain":"1..=7 は 7 を含む。..= と .. は1文字違いで結果が変わる","tags":["for","範囲","..="],"fill":"for day ⟦in⟧ 1⟦..=⟧7 {\n    println!(\"{}\", day);\n}"},{"id":"loop-for-incl-3","unit":"loops","mode":["shakyo","fill"],"prompt":"for と範囲で、n を 0 から 10 まで（10 も含めて）1行ずつ表示せよ","code":"for n in 0..=10 {\n    println!(\"{}\", n);\n}","explain":"0..=10 は 10 を含む。..= と .. は1文字違いで結果が変わる","tags":["for","範囲","..="],"fill":"for n in 0⟦..=⟧10 {\n    println!(\"{}\", n);\n}"},{"id":"loop-for-array-1","unit":"loops","mode":["shakyo","fill"],"prompt":"配列 a = [10, 20, 30] を作り、for で要素 x を1つずつ表示せよ","code":"let a = [10, 20, 30];\nfor x in a {\n    println!(\"{}\", x);\n}","explain":"for 要素 in 配列 で、添字を使わずに要素を先頭から順に取り出せる","tags":["for","配列"],"fill":"let a = [10, 20, 30];\nfor x ⟦in⟧ a {\n    println!(\"{}\", x);\n}"},{"id":"loop-for-array-2","unit":"loops","mode":["shakyo","fill"],"prompt":"配列 scores = [80, 95, 70] を作り、for で要素 s を1つずつ表示せよ","code":"let scores = [80, 95, 70];\nfor s in scores {\n    println!(\"{}\", s);\n}","explain":"for 要素 in 配列 で、添字を使わずに要素を先頭から順に取り出せる","tags":["for","配列"],"fill":"let scores = ⟦[⟧80, 95, 70⟦]⟧;\nfor s in scores {\n    println!(\"{}\", s);\n}"},{"id":"loop-for-array-3","unit":"loops","mode":["shakyo","fill"],"prompt":"配列 primes = [2, 3, 5, 7] を作り、for で要素 p を1つずつ表示せよ","code":"let primes = [2, 3, 5, 7];\nfor p in primes {\n    println!(\"{}\", p);\n}","explain":"for 要素 in 配列 で、添字を使わずに要素を先頭から順に取り出せる","tags":["for","配列"],"fill":"let primes = [2, 3, 5, 7];\n⟦for⟧ p in ⟦primes⟧ {\n    println!(\"{}\", p);\n}"},{"id":"loop-for-iter-1","unit":"loops","mode":["shakyo","fill"],"prompt":"配列 names = [\"Alice\", \"Bob\"] を作り、.iter() を使った for で要素 name を表示せよ","code":"let names = [\"Alice\", \"Bob\"];\nfor name in names.iter() {\n    println!(\"{}\", name);\n}","explain":".iter() は要素への参照を順に返す。ループの後も配列をそのまま使える","tags":["for","配列","iter"],"fill":"let names = [\"Alice\", \"Bob\"];\nfor name in names⟦.iter()⟧ {\n    println!(\"{}\", name);\n}"},{"id":"loop-for-iter-2","unit":"loops","mode":["shakyo","fill"],"prompt":"配列 nums = [1, 2, 3] を作り、.iter() を使った for で要素 n を表示せよ","code":"let nums = [1, 2, 3];\nfor n in nums.iter() {\n    println!(\"{}\", n);\n}","explain":".iter() は要素への参照を順に返す。ループの後も配列をそのまま使える","tags":["for","配列","iter"],"fill":"let nums = [1, 2, 3];\nfor n ⟦in⟧ nums⟦.iter()⟧ {\n    println!(\"{}\", n);\n}"},{"id":"loop-for-iter-3","unit":"loops","mode":["shakyo","fill"],"prompt":"配列 temps = [-2, 5, 11] を作り、.iter() を使った for で要素 t を表示せよ","code":"let temps = [-2, 5, 11];\nfor t in temps.iter() {\n    println!(\"{}\", t);\n}","explain":".iter() は要素への参照を順に返す。ループの後も配列をそのまま使える","tags":["for","配列","iter"],"fill":"let temps = [-2, 5, 11];\nfor t in temps⟦.iter()⟧ {\n    println!(\"{}\", t);\n}"},{"id":"loop-vec-ref-1","unit":"loops","mode":["shakyo","fill"],"prompt":"vec! で v = [1, 2, 3] を作り、&v を for で回して x を表示せよ","code":"let v = vec![1, 2, 3];\nfor x in &v {\n    println!(\"{}\", x);\n}","explain":"&v で借りて回すとループ後も v を使える。v のまま回すとムーブされて使えなくなる","tags":["for","Vec","参照"],"fill":"let v = ⟦vec!⟧[1, 2, 3];\nfor x in &v {\n    println!(\"{}\", x);\n}"},{"id":"loop-vec-ref-2","unit":"loops","mode":["shakyo","fill"],"prompt":"vec! で items = [10, 20] を作り、&items を for で回して item を表示せよ","code":"let items = vec![10, 20];\nfor item in &items {\n    println!(\"{}\", item);\n}","explain":"&items で借りて回すとループ後も items を使える。items のまま回すとムーブされて使えなくなる","tags":["for","Vec","参照"],"fill":"let items = vec![10, 20];\nfor item in ⟦&⟧items {\n    println!(\"{}\", item);\n}"},{"id":"loop-vec-ref-3","unit":"loops","mode":["shakyo","fill"],"prompt":"vec! で words = [\"a\", \"b\", \"c\"] を作り、&words を for で回して w を表示せよ","code":"let words = vec![\"a\", \"b\", \"c\"];\nfor w in &words {\n    println!(\"{}\", w);\n}","explain":"&words で借りて回すとループ後も words を使える。words のまま回すとムーブされて使えなくなる","tags":["for","Vec","参照"],"fill":"let words = ⟦vec!⟧[\"a\", \"b\", \"c\"];\nfor w in &words {\n    println!(\"{}\", w);\n}"},{"id":"loop-for-rev-1","unit":"loops","mode":["shakyo","fill"],"prompt":"(1..4).rev() で 3 から 1 まで逆順に「数字!」と表示し、最後に LIFTOFF!!! と表示せよ","code":"for number in (1..4).rev() {\n    println!(\"{}!\", number);\n}\nprintln!(\"LIFTOFF!!!\");","explain":".rev() で逆順になる。範囲にメソッドを付けるときは (a..b) と丸括弧で囲む","tags":["for","範囲","rev"],"fill":"for number in (1..4)⟦.rev()⟧ {\n    println!(\"{}!\", number);\n}\nprintln!(\"LIFTOFF!!!\");"},{"id":"loop-for-rev-2","unit":"loops","mode":["shakyo","fill"],"prompt":"(0..10).rev() で 9 から 0 まで逆順に「数字!」と表示し、最後に LIFTOFF!!! と表示せよ","code":"for i in (0..10).rev() {\n    println!(\"{}!\", i);\n}\nprintln!(\"LIFTOFF!!!\");","explain":".rev() で逆順になる。範囲にメソッドを付けるときは (a..b) と丸括弧で囲む","tags":["for","範囲","rev"],"fill":"for i in ⟦(⟧0..10⟦)⟧.rev() {\n    println!(\"{}!\", i);\n}\nprintln!(\"LIFTOFF!!!\");"},{"id":"loop-for-rev-3","unit":"loops","mode":["shakyo","fill"],"prompt":"(1..6).rev() で 5 から 1 まで逆順に「数字!」と表示し、最後に LIFTOFF!!! と表示せよ","code":"for n in (1..6).rev() {\n    println!(\"{}!\", n);\n}\nprintln!(\"LIFTOFF!!!\");","explain":".rev() で逆順になる。範囲にメソッドを付けるときは (a..b) と丸括弧で囲む","tags":["for","範囲","rev"],"fill":"for n in (1..6)⟦.rev()⟧ {\n    println!(\"{}!\", n);\n}\nprintln!(\"LIFTOFF!!!\");"},{"id":"loop-step-by-1","unit":"loops","mode":["shakyo","fill"],"prompt":"(0..10).step_by(2) で 0 から 2 刻みに i を表示せよ","code":"for i in (0..10).step_by(2) {\n    println!(\"{}\", i);\n}","explain":".step_by(2) で 2 個おきに取り出す。0..10 なので 10 は含まない","tags":["for","範囲","step_by"],"fill":"for i in (0..10).⟦step_by⟧(2) {\n    println!(\"{}\", i);\n}"},{"id":"loop-step-by-2","unit":"loops","mode":["shakyo","fill"],"prompt":"(0..100).step_by(25) で 0 から 25 刻みに n を表示せよ","code":"for n in (0..100).step_by(25) {\n    println!(\"{}\", n);\n}","explain":".step_by(25) で 25 個おきに取り出す。0..100 なので 100 は含まない","tags":["for","範囲","step_by"],"fill":"for n in (0..100)⟦.step_by(⟧25⟦)⟧ {\n    println!(\"{}\", n);\n}"},{"id":"loop-step-by-3","unit":"loops","mode":["shakyo","fill"],"prompt":"(0..30).step_by(5) で 0 から 5 刻みに x を表示せよ","code":"for x in (0..30).step_by(5) {\n    println!(\"{}\", x);\n}","explain":".step_by(5) で 5 個おきに取り出す。0..30 なので 30 は含まない","tags":["for","範囲","step_by"],"fill":"for x in (0..30).⟦step_by⟧(5) {\n    println!(\"{}\", x);\n}"},{"id":"loop-for-sum-1","unit":"loops","mode":["shakyo","fill"],"prompt":"可変の sum を 0 で用意し、for と 1..=10 で 1〜10 の合計を sum に足し込め","code":"let mut sum = 0;\nfor i in 1..=10 {\n    sum += i;\n}","explain":"ループの外で mut の変数を用意し、中で += する定番の形。結果は 55","tags":["for","mut","合計"],"fill":"let ⟦mut⟧ sum = 0;\nfor i in 1..=10 {\n    sum += i;\n}"},{"id":"loop-for-sum-2","unit":"loops","mode":["shakyo","fill"],"prompt":"可変の total を 0 で用意し、for と 1..=100 で 1〜100 の合計を total に足し込め","code":"let mut total = 0;\nfor n in 1..=100 {\n    total += n;\n}","explain":"ループの外で mut の変数を用意し、中で += する定番の形。結果は 5050","tags":["for","mut","合計"],"fill":"let mut total = 0;\nfor n in 1⟦..=⟧100 {\n    total ⟦+=⟧ n;\n}"},{"id":"loop-for-sum-3","unit":"loops","mode":["shakyo","fill"],"prompt":"可変の acc を 0 で用意し、for と 1..=5 で 1〜5 の合計を acc に足し込め","code":"let mut acc = 0;\nfor k in 1..=5 {\n    acc += k;\n}","explain":"ループの外で mut の変数を用意し、中で += する定番の形。結果は 15","tags":["for","mut","合計"],"fill":"let ⟦mut⟧ acc = 0;\nfor k ⟦in⟧ 1..=5 {\n    acc += k;\n}"},{"id":"loop-for-count-if-1","unit":"loops","mode":["shakyo","fill"],"prompt":"1..=20 を for で回し、3 の倍数の個数を count に数えよ","code":"let mut count = 0;\nfor i in 1..=20 {\n    if i % 3 == 0 {\n        count += 1;\n    }\n}","explain":"i % 3 == 0 は「3 で割り切れる」。if の条件にも ( ) は不要","tags":["for","if","%"],"fill":"let mut count = 0;\nfor i in 1..=20 {\n    if i ⟦%⟧ 3 ⟦==⟧ 0 {\n        count += 1;\n    }\n}"},{"id":"loop-for-count-if-2","unit":"loops","mode":["shakyo","fill"],"prompt":"1..=10 を for で回し、2 の倍数の個数を evens に数えよ","code":"let mut evens = 0;\nfor n in 1..=10 {\n    if n % 2 == 0 {\n        evens += 1;\n    }\n}","explain":"n % 2 == 0 は「2 で割り切れる」。if の条件にも ( ) は不要","tags":["for","if","%"],"fill":"let mut evens = 0;\nfor n in 1..=10 {\n    ⟦if⟧ n % 2 == 0 {\n        evens += 1;\n    }\n}"},{"id":"loop-for-count-if-3","unit":"loops","mode":["shakyo","fill"],"prompt":"1..=50 を for で回し、7 の倍数の個数を hits に数えよ","code":"let mut hits = 0;\nfor x in 1..=50 {\n    if x % 7 == 0 {\n        hits += 1;\n    }\n}","explain":"x % 7 == 0 は「7 で割り切れる」。if の条件にも ( ) は不要","tags":["for","if","%"],"fill":"let ⟦mut⟧ hits = 0;\nfor x in 1..=50 {\n    if x % 7 == 0 {\n        hits ⟦+=⟧ 1;\n    }\n}"},{"id":"loop-for-continue-1","unit":"loops","mode":["shakyo","fill"],"prompt":"0..10 を for で回し、2 の倍数のときは continue で飛ばして、それ以外を表示せよ","code":"for i in 0..10 {\n    if i % 2 == 0 {\n        continue;\n    }\n    println!(\"{}\", i);\n}","explain":"continue はその回の残りを飛ばして次の回へ進む。ループ自体は終わらない","tags":["for","continue"],"fill":"for i in 0..10 {\n    if i % 2 == 0 {\n        ⟦continue⟧;\n    }\n    println!(\"{}\", i);\n}"},{"id":"loop-for-continue-2","unit":"loops","mode":["shakyo","fill"],"prompt":"0..15 を for で回し、3 の倍数のときは continue で飛ばして、それ以外を表示せよ","code":"for n in 0..15 {\n    if n % 3 == 0 {\n        continue;\n    }\n    println!(\"{}\", n);\n}","explain":"continue はその回の残りを飛ばして次の回へ進む。ループ自体は終わらない","tags":["for","continue"],"fill":"for n in 0..15 {\n    ⟦if⟧ n % 3 == 0 {\n        ⟦continue⟧;\n    }\n    println!(\"{}\", n);\n}"},{"id":"loop-for-continue-3","unit":"loops","mode":["shakyo","fill"],"prompt":"0..20 を for で回し、5 の倍数のときは continue で飛ばして、それ以外を表示せよ","code":"for x in 0..20 {\n    if x % 5 == 0 {\n        continue;\n    }\n    println!(\"{}\", x);\n}","explain":"continue はその回の残りを飛ばして次の回へ進む。ループ自体は終わらない","tags":["for","continue"],"fill":"for x in 0..20 {\n    if x % 5 == 0 {\n        ⟦continue⟧;\n    }\n    println!(\"{}\", x);\n}"},{"id":"loop-for-underscore-1","unit":"loops","mode":["shakyo","fill"],"prompt":"ループ変数を使わない for で、\"hello\" を 3 回表示せよ","code":"for _ in 0..3 {\n    println!(\"hello\");\n}","explain":"ループ変数を使わないときは _ にする。未使用の警告も出ない","tags":["for","_"],"fill":"for ⟦_⟧ in 0..3 {\n    println!(\"hello\");\n}"},{"id":"loop-for-underscore-2","unit":"loops","mode":["shakyo","fill"],"prompt":"ループ変数を使わない for で、\"Rust!\" を 5 回表示せよ","code":"for _ in 0..5 {\n    println!(\"Rust!\");\n}","explain":"ループ変数を使わないときは _ にする。未使用の警告も出ない","tags":["for","_"],"fill":"for ⟦_⟧ in 0⟦..⟧5 {\n    println!(\"Rust!\");\n}"},{"id":"loop-for-underscore-3","unit":"loops","mode":["shakyo","fill"],"prompt":"ループ変数を使わない for で、\"again\" を 2 回表示せよ","code":"for _ in 0..2 {\n    println!(\"again\");\n}","explain":"ループ変数を使わないときは _ にする。未使用の警告も出ない","tags":["for","_"],"fill":"for ⟦_⟧ in 0..2 {\n    println!(\"again\");\n}"},{"id":"loop-chars-1","unit":"loops","mode":["shakyo","fill"],"prompt":"\"abc\".chars() を for で回し、1文字ずつ c として表示せよ","code":"for c in \"abc\".chars() {\n    println!(\"{}\", c);\n}","explain":".chars() で文字列を1文字ずつ char として取り出せる","tags":["for","文字列","chars"],"fill":"for c in \"abc\"⟦.chars()⟧ {\n    println!(\"{}\", c);\n}"},{"id":"loop-chars-2","unit":"loops","mode":["shakyo","fill"],"prompt":"\"Rust\".chars() を for で回し、1文字ずつ ch として表示せよ","code":"for ch in \"Rust\".chars() {\n    println!(\"{}\", ch);\n}","explain":".chars() で文字列を1文字ずつ char として取り出せる","tags":["for","文字列","chars"],"fill":"for ch ⟦in⟧ \"Rust\"⟦.chars()⟧ {\n    println!(\"{}\", ch);\n}"},{"id":"loop-chars-3","unit":"loops","mode":["shakyo","fill"],"prompt":"\"ferris\".chars() を for で回し、1文字ずつ letter として表示せよ","code":"for letter in \"ferris\".chars() {\n    println!(\"{}\", letter);\n}","explain":".chars() で文字列を1文字ずつ char として取り出せる","tags":["for","文字列","chars"],"fill":"for letter in \"ferris\"⟦.chars()⟧ {\n    println!(\"{}\", letter);\n}"},{"id":"loop-enumerate-1","unit":"loops","mode":["shakyo","fill"],"prompt":"配列 names を .iter().enumerate() で回し、「番号: 要素」の形で表示せよ（番号は i、要素は name）","code":"let names = [\"Alice\", \"Bob\"];\nfor (i, name) in names.iter().enumerate() {\n    println!(\"{}: {}\", i, name);\n}","explain":".iter().enumerate() は (番号, 要素) のタプルを返すので、for (i, x) in で受け取る","tags":["for","enumerate","タプル"],"fill":"let names = [\"Alice\", \"Bob\"];\nfor (i, name) in names.iter()⟦.enumerate()⟧ {\n    println!(\"{}: {}\", i, name);\n}"},{"id":"loop-enumerate-2","unit":"loops","mode":["shakyo","fill"],"prompt":"配列 fruits を .iter().enumerate() で回し、「番号: 要素」の形で表示せよ（番号は idx、要素は fruit）","code":"let fruits = [\"apple\", \"banana\", \"cherry\"];\nfor (idx, fruit) in fruits.iter().enumerate() {\n    println!(\"{}: {}\", idx, fruit);\n}","explain":".iter().enumerate() は (番号, 要素) のタプルを返すので、for (i, x) in で受け取る","tags":["for","enumerate","タプル"],"fill":"let fruits = [\"apple\", \"banana\", \"cherry\"];\nfor ⟦(⟧idx, fruit⟦)⟧ in fruits.iter().enumerate() {\n    println!(\"{}: {}\", idx, fruit);\n}"},{"id":"loop-enumerate-3","unit":"loops","mode":["shakyo","fill"],"prompt":"配列 scores を .iter().enumerate() で回し、「番号: 要素」の形で表示せよ（番号は n、要素は score）","code":"let scores = [90, 85];\nfor (n, score) in scores.iter().enumerate() {\n    println!(\"{}: {}\", n, score);\n}","explain":".iter().enumerate() は (番号, 要素) のタプルを返すので、for (i, x) in で受け取る","tags":["for","enumerate","タプル"],"fill":"let scores = [90, 85];\nfor (n, score) in scores⟦.iter()⟧⟦.enumerate()⟧ {\n    println!(\"{}: {}\", n, score);\n}"},{"id":"loop-nested-1","unit":"loops","mode":["shakyo","fill"],"prompt":"for を入れ子にして、i = 1..=3、j = 1..=3 の掛け算を「i x j = 積」の形で表示せよ","code":"for i in 1..=3 {\n    for j in 1..=3 {\n        println!(\"{} x {} = {}\", i, j, i * j);\n    }\n}","explain":"内側のループが一周（3 回）してから外側が1つ進む。全部で 9 行","tags":["for","入れ子"],"fill":"for i in 1..=3 {\n    ⟦for⟧ j in 1..=3 {\n        println!(\"{} x {} = {}\", i, j, i * j);\n    }\n}"},{"id":"loop-nested-2","unit":"loops","mode":["shakyo","fill"],"prompt":"for を入れ子にして、x = 1..=9、y = 1..=9 の掛け算を「x x y = 積」の形で表示せよ","code":"for x in 1..=9 {\n    for y in 1..=9 {\n        println!(\"{} x {} = {}\", x, y, x * y);\n    }\n}","explain":"内側のループが一周（9 回）してから外側が1つ進む。全部で 81 行","tags":["for","入れ子"],"fill":"for x in 1..=9 {\n    for y in 1⟦..=⟧9 {\n        println!(\"{} x {} = {}\", x, y, x * y);\n    }\n}"},{"id":"loop-nested-3","unit":"loops","mode":["shakyo","fill"],"prompt":"for を入れ子にして、row = 1..=2、col = 1..=5 の掛け算を「row x col = 積」の形で表示せよ","code":"for row in 1..=2 {\n    for col in 1..=5 {\n        println!(\"{} x {} = {}\", row, col, row * col);\n    }\n}","explain":"内側のループが一周（5 回）してから外側が1つ進む。全部で 10 行","tags":["for","入れ子"],"fill":"for row in 1..=2 {\n    ⟦for⟧ col in 1..=5 {\n        println!(\"{} x {} = {}\", row, col, row * col);\n    }\n}"},{"id":"loop-while-countdown-1","unit":"loops","mode":["shakyo","fill"],"prompt":"可変の number = 3 から、while で 0 になるまで表示しながら 1 ずつ減らせ","code":"let mut number = 3;\nwhile number != 0 {\n    println!(\"{}\", number);\n    number -= 1;\n}","explain":"while 条件 { } は条件が true の間くり返す。条件に ( ) は不要","tags":["while","mut"],"fill":"let mut number = 3;\n⟦while⟧ number != 0 {\n    println!(\"{}\", number);\n    number -= 1;\n}"},{"id":"loop-while-countdown-2","unit":"loops","mode":["shakyo","fill"],"prompt":"可変の count = 5 から、while で 0 になるまで表示しながら 1 ずつ減らせ","code":"let mut count = 5;\nwhile count != 0 {\n    println!(\"{}\", count);\n    count -= 1;\n}","explain":"while 条件 { } は条件が true の間くり返す。条件に ( ) は不要","tags":["while","mut"],"fill":"let mut count = 5;\nwhile count ⟦!=⟧ 0 {\n    println!(\"{}\", count);\n    count -= 1;\n}"},{"id":"loop-while-countdown-3","unit":"loops","mode":["shakyo","fill"],"prompt":"可変の n = 10 から、while で 0 になるまで表示しながら 1 ずつ減らせ","code":"let mut n = 10;\nwhile n != 0 {\n    println!(\"{}\", n);\n    n -= 1;\n}","explain":"while 条件 { } は条件が true の間くり返す。条件に ( ) は不要","tags":["while","mut"],"fill":"let ⟦mut⟧ n = 10;\nwhile n != 0 {\n    println!(\"{}\", n);\n    n ⟦-=⟧ 1;\n}"},{"id":"loop-while-lt-1","unit":"loops","mode":["shakyo","fill"],"prompt":"可変の i を 0 で用意し、while で i \u003c 5 の間 i を 1 ずつ増やせ","code":"let mut i = 0;\nwhile i \u003c 5 {\n    i += 1;\n}","explain":"ループ内でカウンタを更新し忘れると無限ループになるので注意","tags":["while","mut"],"fill":"let mut i = 0;\n⟦while⟧ i ⟦\u003c⟧ 5 {\n    i += 1;\n}"},{"id":"loop-while-lt-2","unit":"loops","mode":["shakyo","fill"],"prompt":"可変の x を 0 で用意し、while で x \u003c 100 の間 x を 10 ずつ増やせ","code":"let mut x = 0;\nwhile x \u003c 100 {\n    x += 10;\n}","explain":"ループ内でカウンタを更新し忘れると無限ループになるので注意","tags":["while","mut"],"fill":"let mut x = 0;\nwhile x \u003c 100 {\n    x ⟦+=⟧ 10;\n}"},{"id":"loop-while-lt-3","unit":"loops","mode":["shakyo","fill"],"prompt":"可変の pos を 0 で用意し、while で pos \u003c 20 の間 pos を 3 ずつ増やせ","code":"let mut pos = 0;\nwhile pos \u003c 20 {\n    pos += 3;\n}","explain":"ループ内でカウンタを更新し忘れると無限ループになるので注意","tags":["while","mut"],"fill":"let ⟦mut⟧ pos = 0;\n⟦while⟧ pos \u003c 20 {\n    pos += 3;\n}"},{"id":"loop-while-index-1","unit":"loops","mode":["shakyo","fill"],"prompt":"配列 a = [10, 20, 30] を、添字 index と while と .len() で先頭から表示せよ","code":"let a = [10, 20, 30];\nlet mut index = 0;\nwhile index \u003c a.len() {\n    println!(\"{}\", a[index]);\n    index += 1;\n}","explain":"添字は 0 〜 len()-1。範囲外を読むとパニックになるので、配列は for で回すほうが安全","tags":["while","配列","len"],"fill":"let a = [10, 20, 30];\nlet mut index = 0;\nwhile index \u003c a⟦.len()⟧ {\n    println!(\"{}\", a[index]);\n    index += 1;\n}"},{"id":"loop-while-index-2","unit":"loops","mode":["shakyo","fill"],"prompt":"配列 nums = [1, 2, 3, 4] を、添字 i と while と .len() で先頭から表示せよ","code":"let nums = [1, 2, 3, 4];\nlet mut i = 0;\nwhile i \u003c nums.len() {\n    println!(\"{}\", nums[i]);\n    i += 1;\n}","explain":"添字は 0 〜 len()-1。範囲外を読むとパニックになるので、配列は for で回すほうが安全","tags":["while","配列","len"],"fill":"let nums = [1, 2, 3, 4];\nlet mut i = 0;\nwhile i \u003c nums.len() {\n    println!(\"{}\", nums⟦[⟧i⟦]⟧);\n    i += 1;\n}"},{"id":"loop-while-index-3","unit":"loops","mode":["shakyo","fill"],"prompt":"配列 data = [7, 8] を、添字 j と while と .len() で先頭から表示せよ","code":"let data = [7, 8];\nlet mut j = 0;\nwhile j \u003c data.len() {\n    println!(\"{}\", data[j]);\n    j += 1;\n}","explain":"添字は 0 〜 len()-1。範囲外を読むとパニックになるので、配列は for で回すほうが安全","tags":["while","配列","len"],"fill":"let data = [7, 8];\nlet mut j = 0;\nwhile j ⟦\u003c⟧ data.len() {\n    println!(\"{}\", data[j]);\n    j ⟦+=⟧ 1;\n}"},{"id":"loop-while-fact-1","unit":"loops","mode":["shakyo","fill"],"prompt":"while で 5 の階乗（5×…×1）を fact に求めよ（n を 5 から 1 ずつ減らす）","code":"let mut n = 5;\nlet mut fact = 1;\nwhile n > 0 {\n    fact *= n;\n    n -= 1;\n}","explain":"掛け算の初期値は 1（0 だと全部 0 になる）。5! = 120","tags":["while","mut","階乗"],"fill":"let mut n = 5;\nlet mut fact = 1;\nwhile n > 0 {\n    fact ⟦*=⟧ n;\n    n ⟦-=⟧ 1;\n}"},{"id":"loop-while-fact-2","unit":"loops","mode":["shakyo","fill"],"prompt":"while で 4 の階乗（4×…×1）を product に求めよ（k を 4 から 1 ずつ減らす）","code":"let mut k = 4;\nlet mut product = 1;\nwhile k > 0 {\n    product *= k;\n    k -= 1;\n}","explain":"掛け算の初期値は 1（0 だと全部 0 になる）。4! = 24","tags":["while","mut","階乗"],"fill":"let mut k = 4;\nlet mut product = 1;\n⟦while⟧ k ⟦>⟧ 0 {\n    product *= k;\n    k -= 1;\n}"},{"id":"loop-while-fact-3","unit":"loops","mode":["shakyo","fill"],"prompt":"while で 6 の階乗（6×…×1）を result に求めよ（i を 6 から 1 ずつ減らす）","code":"let mut i = 6;\nlet mut result = 1;\nwhile i > 0 {\n    result *= i;\n    i -= 1;\n}","explain":"掛け算の初期値は 1（0 だと全部 0 になる）。6! = 720","tags":["while","mut","階乗"],"fill":"let mut i = 6;\nlet ⟦mut⟧ result = 1;\nwhile i > 0 {\n    result *= i;\n    i -= 1;\n}"},{"id":"loop-while-continue-1","unit":"loops","mode":["shakyo","fill"],"prompt":"while で i を 1〜10 まで進め、2 の倍数は continue で飛ばして表示せよ（増やすのは continue より前）","code":"let mut i = 0;\nwhile i \u003c 10 {\n    i += 1;\n    if i % 2 == 0 {\n        continue;\n    }\n    println!(\"{}\", i);\n}","explain":"while で continue するときは、カウンタの更新を continue より前に置く。後ろだと無限ループ","tags":["while","continue"],"fill":"let mut i = 0;\nwhile i \u003c 10 {\n    i += 1;\n    if i % 2 == 0 {\n        ⟦continue⟧;\n    }\n    println!(\"{}\", i);\n}"},{"id":"loop-while-continue-2","unit":"loops","mode":["shakyo","fill"],"prompt":"while で n を 1〜9 まで進め、3 の倍数は continue で飛ばして表示せよ（増やすのは continue より前）","code":"let mut n = 0;\nwhile n \u003c 9 {\n    n += 1;\n    if n % 3 == 0 {\n        continue;\n    }\n    println!(\"{}\", n);\n}","explain":"while で continue するときは、カウンタの更新を continue より前に置く。後ろだと無限ループ","tags":["while","continue"],"fill":"let mut n = 0;\nwhile n \u003c 9 {\n    n ⟦+=⟧ 1;\n    if n % 3 == 0 {\n        ⟦continue⟧;\n    }\n    println!(\"{}\", n);\n}"},{"id":"loop-while-continue-3","unit":"loops","mode":["shakyo","fill"],"prompt":"while で k を 1〜12 まで進め、4 の倍数は continue で飛ばして表示せよ（増やすのは continue より前）","code":"let mut k = 0;\nwhile k \u003c 12 {\n    k += 1;\n    if k % 4 == 0 {\n        continue;\n    }\n    println!(\"{}\", k);\n}","explain":"while で continue するときは、カウンタの更新を continue より前に置く。後ろだと無限ループ","tags":["while","continue"],"fill":"let mut k = 0;\nwhile k \u003c 12 {\n    k += 1;\n    if k % 4 == 0 {\n        ⟦continue⟧;\n    }\n    println!(\"{}\", k);\n}"},{"id":"loop-loop-break-1","unit":"loops","mode":["shakyo","fill"],"prompt":"loop で count を 1 ずつ増やし、10 になったら break で抜けよ","code":"let mut count = 0;\nloop {\n    count += 1;\n    if count == 10 {\n        break;\n    }\n}","explain":"loop は条件なしの無限ループ。break を書かないと永遠に止まらない","tags":["loop","break"],"fill":"let mut count = 0;\n⟦loop⟧ {\n    count += 1;\n    if count == 10 {\n        break;\n    }\n}"},{"id":"loop-loop-break-2","unit":"loops","mode":["shakyo","fill"],"prompt":"loop で tries を 1 ずつ増やし、3 になったら break で抜けよ","code":"let mut tries = 0;\nloop {\n    tries += 1;\n    if tries == 3 {\n        break;\n    }\n}","explain":"loop は条件なしの無限ループ。break を書かないと永遠に止まらない","tags":["loop","break"],"fill":"let mut tries = 0;\nloop {\n    tries += 1;\n    if tries == 3 {\n        ⟦break⟧;\n    }\n}"},{"id":"loop-loop-break-3","unit":"loops","mode":["shakyo","fill"],"prompt":"loop で steps を 1 ずつ増やし、5 になったら break で抜けよ","code":"let mut steps = 0;\nloop {\n    steps += 1;\n    if steps == 5 {\n        break;\n    }\n}","explain":"loop は条件なしの無限ループ。break を書かないと永遠に止まらない","tags":["loop","break"],"fill":"let mut steps = 0;\n⟦loop⟧ {\n    steps += 1;\n    if steps ⟦==⟧ 5 {\n        break;\n    }\n}"},{"id":"loop-loop-value-1","unit":"loops","mode":["shakyo","fill"],"prompt":"loop で counter を増やし、10 になったら break で counter * 2 を返して result に入れよ","code":"let mut counter = 0;\nlet result = loop {\n    counter += 1;\n    if counter == 10 {\n        break counter * 2;\n    }\n};","explain":"break 値; で loop 全体がその値になる（result = 20）。let ... = loop { }; の最後の ; を忘れずに","tags":["loop","break","式"],"fill":"let mut counter = 0;\nlet result = loop {\n    counter += 1;\n    if counter == 10 {\n        ⟦break⟧ counter * 2;\n    }\n};"},{"id":"loop-loop-value-2","unit":"loops","mode":["shakyo","fill"],"prompt":"loop で n を増やし、7 になったら break で n * 3 を返して found に入れよ","code":"let mut n = 0;\nlet found = loop {\n    n += 1;\n    if n == 7 {\n        break n * 3;\n    }\n};","explain":"break 値; で loop 全体がその値になる（found = 21）。let ... = loop { }; の最後の ; を忘れずに","tags":["loop","break","式"],"fill":"let mut n = 0;\nlet found = loop {\n    n += 1;\n    if n == 7 {\n        break n * 3;\n    }\n⟦};⟧"},{"id":"loop-loop-value-3","unit":"loops","mode":["shakyo","fill"],"prompt":"loop で i を増やし、4 になったら break で i * 10 を返して answer に入れよ","code":"let mut i = 0;\nlet answer = loop {\n    i += 1;\n    if i == 4 {\n        break i * 10;\n    }\n};","explain":"break 値; で loop 全体がその値になる（answer = 40）。let ... = loop { }; の最後の ; を忘れずに","tags":["loop","break","式"],"fill":"let mut i = 0;\nlet answer = ⟦loop⟧ {\n    i += 1;\n    if i == 4 {\n        ⟦break⟧ i * 10;\n    }\n};"},{"id":"loop-label-1","unit":"loops","mode":["shakyo","fill"],"prompt":"外側の for に 'outer ラベルを付け、i + j == 4 になったら break 'outer; で二重ループを一気に抜けよ","code":"'outer: for i in 0..5 {\n    for j in 0..5 {\n        if i + j == 4 {\n            break 'outer;\n        }\n    }\n}","explain":"'名前: をループに付けると break '名前; でそのループまで抜けられる。ただの break は内側だけ","tags":["loop","break","ラベル"],"fill":"⟦'outer:⟧ for i in 0..5 {\n    for j in 0..5 {\n        if i + j == 4 {\n            break 'outer;\n        }\n    }\n}"},{"id":"loop-label-2","unit":"loops","mode":["shakyo","fill"],"prompt":"外側の for に 'outer ラベルを付け、x + y == 7 になったら break 'outer; で二重ループを一気に抜けよ","code":"'outer: for x in 0..10 {\n    for y in 0..10 {\n        if x + y == 7 {\n            break 'outer;\n        }\n    }\n}","explain":"'名前: をループに付けると break '名前; でそのループまで抜けられる。ただの break は内側だけ","tags":["loop","break","ラベル"],"fill":"'outer: for x in 0..10 {\n    for y in 0..10 {\n        if x + y == 7 {\n            break ⟦'outer;⟧\n        }\n    }\n}"},{"id":"loop-label-3","unit":"loops","mode":["shakyo","fill"],"prompt":"外側の for に 'outer ラベルを付け、a + b == 2 になったら break 'outer; で二重ループを一気に抜けよ","code":"'outer: for a in 0..3 {\n    for b in 0..3 {\n        if a + b == 2 {\n            break 'outer;\n        }\n    }\n}","explain":"'名前: をループに付けると break '名前; でそのループまで抜けられる。ただの break は内側だけ","tags":["loop","break","ラベル"],"fill":"⟦'outer:⟧ for a in 0..3 {\n    for b in 0..3 {\n        if a + b == 2 {\n            break ⟦'outer;⟧\n        }\n    }\n}"},{"id":"loop-r-sum-1","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut s = 0;\nfor i in 1..5 {\n    s += i;\n}\nprintln!(\"{}\", s);","explain":"1..5 は 1, 2, 3, 4。合計 10","tags":["for","範囲"],"answer":"10"},{"id":"loop-r-sum-2","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut s = 0;\nfor i in 1..=5 {\n    s += i;\n}\nprintln!(\"{}\", s);","explain":"1..=5 は 1, 2, 3, 4, 5。合計 15","tags":["for","範囲"],"answer":"15"},{"id":"loop-r-sum-3","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut s = 0;\nfor i in 0..=10 {\n    s += i;\n}\nprintln!(\"{}\", s);","explain":"0..=10 は 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10。合計 55","tags":["for","範囲"],"answer":"55"},{"id":"loop-r-count-1","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut c = 0;\nfor _ in 0..10 {\n    c += 1;\n}\nprintln!(\"{}\", c);","explain":"0..10 は 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 の 10 個","tags":["for","範囲"],"answer":"10"},{"id":"loop-r-count-2","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut c = 0;\nfor _ in 3..=7 {\n    c += 1;\n}\nprintln!(\"{}\", c);","explain":"3..=7 は 3, 4, 5, 6, 7 の 5 個","tags":["for","範囲"],"answer":"5"},{"id":"loop-r-count-3","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut c = 0;\nfor _ in 5..5 {\n    c += 1;\n}\nprintln!(\"{}\", c);","explain":"5..5 は空の範囲なので 1 回も回らない","tags":["for","範囲"],"answer":"0"},{"id":"loop-r-rev-1","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"for i in (1..4).rev() {\n    println!(\"{}\", i);\n}","explain":"(1..4) は 3 までなので、逆順だと 3 から始まる","tags":["for","rev"],"answer":"3\n2\n1"},{"id":"loop-r-rev-2","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"for i in (0..3).rev() {\n    println!(\"{}\", i);\n}","explain":"(0..3) は 2 までなので、逆順だと 2 から始まる","tags":["for","rev"],"answer":"2\n1\n0"},{"id":"loop-r-rev-3","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"for i in (5..8).rev() {\n    println!(\"{}\", i);\n}","explain":"(5..8) は 7 までなので、逆順だと 7 から始まる","tags":["for","rev"],"answer":"7\n6\n5"},{"id":"loop-r-continue-1","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"for i in 1..=6 {\n    if i % 2 == 0 {\n        continue;\n    }\n    println!(\"{}\", i);\n}","explain":"2 の倍数（2, 4, 6）だけ飛ばされる","tags":["for","continue"],"answer":"1\n3\n5"},{"id":"loop-r-continue-2","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"for i in 1..=7 {\n    if i % 3 == 0 {\n        continue;\n    }\n    println!(\"{}\", i);\n}","explain":"3 の倍数（3, 6）だけ飛ばされる","tags":["for","continue"],"answer":"1\n2\n4\n5\n7"},{"id":"loop-r-continue-3","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"for i in 1..=5 {\n    if i % 5 == 0 {\n        continue;\n    }\n    println!(\"{}\", i);\n}","explain":"5 の倍数（5）だけ飛ばされる","tags":["for","continue"],"answer":"1\n2\n3\n4"},{"id":"loop-r-break-1","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut last = 0;\nfor i in 0..10 {\n    if i == 4 {\n        break;\n    }\n    last = i;\n}\nprintln!(\"{}\", last);","explain":"i == 4 で break するので、最後に代入されたのは 3","tags":["for","break"],"answer":"3"},{"id":"loop-r-break-2","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut last = 0;\nfor i in 0..10 {\n    if i == 0 {\n        break;\n    }\n    last = i;\n}\nprintln!(\"{}\", last);","explain":"i == 0 で即 break。last = i; は一度も実行されず初期値 0 のまま","tags":["for","break"],"answer":"0"},{"id":"loop-r-break-3","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut last = 0;\nfor i in 0..5 {\n    if i == 7 {\n        break;\n    }\n    last = i;\n}\nprintln!(\"{}\", last);","explain":"i は 4 までしか行かないので break されず、最後まで回って last = 4","tags":["for","break"],"answer":"4"},{"id":"loop-r-while-1","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut n = 3;\nwhile n > 0 {\n    println!(\"{}\", n);\n    n -= 1;\n}","explain":"表示してから 1 引く。n > 0 でなくなった時点で止まる","tags":["while"],"answer":"3\n2\n1"},{"id":"loop-r-while-2","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut n = 10;\nwhile n > 0 {\n    println!(\"{}\", n);\n    n -= 4;\n}","explain":"表示してから 4 引く。n > 0 でなくなった時点で止まる","tags":["while"],"answer":"10\n6\n2"},{"id":"loop-r-while-3","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut n = 5;\nwhile n > 0 {\n    println!(\"{}\", n);\n    n -= 2;\n}","explain":"表示してから 2 引く。n > 0 でなくなった時点で止まる","tags":["while"],"answer":"5\n3\n1"},{"id":"loop-r-loop-value-1","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut c = 0;\nlet r = loop {\n    c += 1;\n    if c >= 5 {\n        break c * 2;\n    }\n};\nprintln!(\"{}\", r);","explain":"c は 1 ずつ増えて 5 で初めて 5 以上になる。その 2 倍が r","tags":["loop","break"],"answer":"10"},{"id":"loop-r-loop-value-2","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut c = 0;\nlet r = loop {\n    c += 3;\n    if c >= 10 {\n        break c * 2;\n    }\n};\nprintln!(\"{}\", r);","explain":"c は 3 ずつ増えて 12 で初めて 10 以上になる。その 2 倍が r","tags":["loop","break"],"answer":"24"},{"id":"loop-r-loop-value-3","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut c = 0;\nlet r = loop {\n    c += 4;\n    if c >= 4 {\n        break c * 2;\n    }\n};\nprintln!(\"{}\", r);","explain":"c は 4 ずつ増えて 4 で初めて 4 以上になる。その 2 倍が r","tags":["loop","break"],"answer":"8"},{"id":"loop-r-nested-1","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut c = 0;\nfor i in 0..3 {\n    for _ in 0..i + 1 {\n        c += 1;\n    }\n}\nprintln!(\"{}\", c);","explain":"i = 0, 1, 2 のとき内側は 1, 2, 3 回。合計 6","tags":["for","入れ子"],"answer":"6"},{"id":"loop-r-nested-2","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut c = 0;\nfor i in 0..5 {\n    for _ in 0..i {\n        c += 1;\n    }\n}\nprintln!(\"{}\", c);","explain":"i = 0〜4 のとき内側は 0, 1, 2, 3, 4 回。合計 10","tags":["for","入れ子"],"answer":"10"},{"id":"loop-r-nested-3","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut c = 0;\nfor i in 0..3 {\n    for _ in i..5 {\n        c += 1;\n    }\n}\nprintln!(\"{}\", c);","explain":"i = 0, 1, 2 のとき内側は 5, 4, 3 回。合計 12","tags":["for","入れ子"],"answer":"12"},{"id":"loop-r-label-1","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut c = 0;\n'outer: for i in 0..3 {\n    for j in 0..3 {\n        if i + j == 3 {\n            break 'outer;\n        }\n        c += 1;\n    }\n}\nprintln!(\"{}\", c);","explain":"i + j が初めて 3 になった瞬間に両方のループを抜ける。そこまでに c += 1 が実行された回数を数える","tags":["loop","ラベル"],"answer":"5"},{"id":"loop-r-label-2","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut c = 0;\n'outer: for i in 0..4 {\n    for j in 0..4 {\n        if i + j == 2 {\n            break 'outer;\n        }\n        c += 1;\n    }\n}\nprintln!(\"{}\", c);","explain":"i + j が初めて 2 になった瞬間に両方のループを抜ける。そこまでに c += 1 が実行された回数を数える","tags":["loop","ラベル"],"answer":"2"},{"id":"loop-r-label-3","unit":"loops","mode":["read"],"prompt":"このコードを実行すると何が表示される？","code":"let mut c = 0;\n'outer: for i in 0..2 {\n    for j in 0..2 {\n        if i + j == 5 {\n            break 'outer;\n        }\n        c += 1;\n    }\n}\nprintln!(\"{}\", c);","explain":"i + j が初めて 5 になった瞬間に両方のループを抜ける。そこまでに c += 1 が実行された回数を数える","tags":["loop","ラベル"],"answer":"4"}]</script>
+<!-- BANK:END -->
+
+<script>
+(() => {
+'use strict';
+
+// =====================================================================
+// データ
+// =====================================================================
+const META = JSON.parse(document.getElementById('units-data').textContent);
+const BANK = JSON.parse(document.getElementById('bank-data').textContent);
+const UNITS = META.units;
+const UNIT_MAP = new Map(UNITS.map(u => [u.id, u]));
+const QMAP = new Map(BANK.map(q => [q.id, q]));
+const MODES = {
+  shakyo: { label: '写経', desc: '手本を覚えて、見ないで打つ' },
+  fill: { label: '穴埋め', desc: '空欄だけ埋める軽めの練習' },
+  read: { label: '読み', desc: '出力を予想する' },
+};
+const MODE_ORDER = ['shakyo', 'fill', 'read'];
+const STORE_KEY = 'rust-drill/v1';
+const DEFAULTS = { newPerDay: 10, sessionSize: 10, autoHide: 0, allowRetry: true };
+
+// =====================================================================
+// 小物
+// =====================================================================
+const $ = (sel, root = document) => root.querySelector(sel);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return ymd(new Date(y, m - 1, d + n)); };
+const keyOf = it => it.id + '|' + it.mode;
+const fromKey = k => { const i = k.lastIndexOf('|'); return { id: k.slice(0, i), mode: k.slice(i + 1) }; };
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// =====================================================================
+// 保存（localStorage）
+// =====================================================================
+function sanitize(raw) {
+  const s = { version: 1, items: {}, days: {}, settings: { ...DEFAULTS }, session: null };
+  if (!raw || typeof raw !== 'object') return s;
+  if (raw.items && typeof raw.items === 'object') s.items = raw.items;
+  if (raw.days && typeof raw.days === 'object') s.days = raw.days;
+  if (raw.settings && typeof raw.settings === 'object') Object.assign(s.settings, raw.settings);
+  const ses = raw.session;
+  if (ses && Array.isArray(ses.queue)) {
+    ses.queue = ses.queue.filter(it => QMAP.has(it.id) && QMAP.get(it.id).mode.includes(it.mode));
+    ses.results = Array.isArray(ses.results) ? ses.results : [];
+    ses.requeued = Array.isArray(ses.requeued) ? ses.requeued : [];
+    ses.pos = Math.min(ses.pos | 0, ses.queue.length);
+    if (ses.queue.length) s.session = ses;
+  }
+  return s;
+}
+function loadState() {
+  try { return sanitize(JSON.parse(localStorage.getItem(STORE_KEY) || 'null')); }
+  catch (e) { return sanitize(null); }
+}
+let storageOK = true;
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); storageOK = true; }
+  catch (e) { storageOK = false; }
+}
+let S = loadState();
+
+// =====================================================================
+// 進捗
+// =====================================================================
+const allItems = () => BANK.flatMap(q => q.mode.map(mode => ({ id: q.id, mode })));
+const itemsOf = (unit, mode) => BANK.filter(q => q.unit === unit && q.mode.includes(mode)).map(q => ({ id: q.id, mode }));
+const stOf = it => S.items[keyOf(it)];
+const isWeak = it => stOf(it)?.st === 'weak';
+const isDue = it => { const s = stOf(it); return !!s && s.st === 'weak' && s.due <= today(); };
+const EMPTY_DAY = { n: 0, ok: 0, fresh: 0 };
+function dayRec(create) {
+  const t = today();
+  if (create && !S.days[t]) S.days[t] = { ...EMPTY_DAY };
+  return S.days[t] || EMPTY_DAY;
+}
+function streakDays() {
+  let d = today();
+  if (!S.days[d]?.n) d = addDays(d, -1);
+  let c = 0;
+  while (S.days[d]?.n) { c++; d = addDays(d, -1); }
+  return c;
+}
+function lastDay() { return Object.keys(S.days).filter(k => S.days[k].n).sort().pop() || null; }
+
+// 1問の解答を記録する。苦手は「別の日に2回連続正解」で卒業。
+function record(it, ok) {
+  const T = today();
+  const d = dayRec(true);
+  const k = keyOf(it);
+  let s = S.items[k];
+  if (!s) { s = S.items[k] = { st: 'new', n: 0, ok: 0, streak: 0 }; d.fresh++; }
+  s.n++; d.n++; s.last = T;
+  if (!ok) {
+    s.st = 'weak'; s.streak = 0; s.okDay = null; s.due = addDays(T, 1);
+    return { type: 'weak' };
+  }
+  s.ok++; d.ok++;
+  if (s.st !== 'weak') { s.st = 'ok'; return null; }
+  const counted = s.okDay !== T;
+  if (counted) { s.streak = (s.streak || 0) + 1; s.okDay = T; }
+  if (s.streak >= 2) {
+    s.st = 'ok'; s.streak = 0; s.okDay = null; s.due = null;
+    return { type: 'graduated' };
+  }
+  s.due = addDays(T, 1);
+  return { type: 'progress', counted, left: 2 - s.streak };
+}
+
+// =====================================================================
+// 出題計画
+// =====================================================================
+function planUnit(unit, mode) {
+  const T = today();
+  const due = [], fresh = [], later = [], done = [];
+  for (const it of itemsOf(unit, mode)) {
+    const s = stOf(it);
+    if (!s) fresh.push(it);
+    else if (s.st === 'weak') (s.due <= T ? due : later).push(it);
+    else done.push(it);
+  }
+  done.sort((a, b) => (stOf(a).last || '').localeCompare(stOf(b).last || ''));
+  return [...due, ...fresh, ...later, ...done].slice(0, S.settings.sessionSize);
+}
+// 今日のノルマ：期限が来た苦手 ＋ 新規（写経3：読み1 の割合で、単元順に）
+function planToday() {
+  const due = allItems().filter(isDue);
+  const left = Math.max(0, S.settings.newPerDay - dayRec().fresh);
+  const unitIdx = id => UNITS.findIndex(u => u.id === QMAP.get(id).unit);
+  const shakyo = BANK.filter(q => q.mode.includes('shakyo')).map(q => ({ id: q.id, mode: 'shakyo' })).filter(it => !stOf(it));
+  const reads = BANK.filter(q => q.mode.includes('read')).map(q => ({ id: q.id, mode: 'read' })).filter(it => !stOf(it));
+  const fresh = [];
+  while (fresh.length < left && (shakyo.length || reads.length)) {
+    const reachable = reads.length && (!shakyo.length || unitIdx(reads[0].id) <= unitIdx(shakyo[0].id));
+    if ((fresh.length % 4 === 3 && reachable) || !shakyo.length) fresh.push(reads.shift());
+    else fresh.push(shakyo.shift());
+  }
+  return { due, fresh, left };
+}
+function planWeak(unit) {
+  const T = today();
+  return allItems()
+    .filter(it => isWeak(it) && (!unit || QMAP.get(it.id).unit === unit))
+    .sort((a, b) => (stOf(a).due <= T ? 0 : 1) - (stOf(b).due <= T ? 0 : 1));
+}
+
+// =====================================================================
+// 字句解析・採点
+// =====================================================================
+const P3 = ['..=', '...', '<<=', '>>='];
+const P2 = ['..', '::', '->', '=>', '==', '!=', '<=', '>=', '+=', '-=', '*=', '/=', '%=', '&&', '||', '<<', '>>', '^=', '&=', '|='];
+function tokenize(src) {
+  const s = String(src).replace(/\r\n?/g, '\n');
+  const out = [];
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '/' && s[i + 1] === '/') { while (i < s.length && s[i] !== '\n') i++; continue; }
+    if (c === '/' && s[i + 1] === '*') { const e = s.indexOf('*/', i + 2); i = e < 0 ? s.length : e + 2; continue; }
+    if (c === '"') {
+      let j = i + 1;
+      while (j < s.length && s[j] !== '"') { if (s[j] === '\\') j++; j++; }
+      out.push(s.slice(i, j + 1)); i = j + 1; continue;
+    }
+    const rest = s.slice(i, i + 64);
+    if (c === "'") {
+      const m = /^'(?:\\.|[^'\\\n])'/u.exec(rest) || /^'[A-Za-z_]\w*/.exec(rest);
+      if (m) { out.push(m[0]); i += m[0].length; continue; }
+    }
+    const w = /^[\p{L}\p{N}_]+/u.exec(rest);
+    if (w) {
+      let t = w[0];
+      if (/^\d/.test(t)) { const f = /^\.\d\w*/.exec(s.slice(i + t.length, i + t.length + 32)); if (f) t += f[0]; }
+      out.push(t); i += t.length; continue;
+    }
+    if (P3.includes(s.substr(i, 3))) { out.push(s.substr(i, 3)); i += 3; continue; }
+    if (P2.includes(s.substr(i, 2))) { out.push(s.substr(i, 2)); i += 2; continue; }
+    out.push(c); i++;
+  }
+  return out;
+}
+const sameTokens = (a, b) => a.length === b.length && a.every((t, i) => t === b[i]);
+// 編集距離（2 以上は 2 として打ち切り。「1文字違い」判定にだけ使う）
+function editDist(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return 2;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      rowMin = Math.min(rowMin, cur[j]);
+    }
+    if (rowMin > 1) return 2;
+    prev = cur;
+  }
+  return Math.min(prev[b.length], 2);
+}
+const FULLWIDTH = /[　！-～“”‘’、。]/;
+const hasFullwidthTrap = (input, code) => FULLWIDTH.test(input) && !FULLWIDTH.test(code);
+const normOutput = s => String(s).replace(/\r/g, '').split('\n').map(l => l.trim().replace(/\s+/g, ' ')).filter(Boolean).join('\n');
+const sameLayout = (a, b) => {
+  const n = s => s.replace(/\r/g, '').split('\n').map(l => l.replace(/\s+$/, '')).filter(l => l.trim()).join('\n');
+  return n(a) === n(b);
+};
+
+function judgeCode(input, code) {
+  const ut = tokenize(input), ct = tokenize(code);
+  if (sameTokens(ut, ct)) return { kind: 'correct', exact: sameLayout(input, code) };
+  if (ut.length && editDist(ut.join(''), ct.join('')) <= 1) return { kind: 'close' };
+  return { kind: 'wrong' };
+}
+
+// =====================================================================
+// 差分表示
+// =====================================================================
+function lcsOps(n, m, eq) {
+  const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+    dp[i][j] = eq(i, j) ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  }
+  const ops = [];
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (eq(i, j)) { ops.push(['=', i++, j++]); }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) ops.push(['-', i++, -1]);
+    else ops.push(['+', -1, j++]);
+  }
+  while (i < n) ops.push(['-', i++, -1]);
+  while (j < m) ops.push(['+', -1, j++]);
+  return ops;
+}
+function prepLines(src) {
+  return String(src).replace(/\r\n?/g, '\n').split('\n').filter(l => l.trim()).map(l => ({
+    indent: l.match(/^[ \t]*/)[0].replace(/\t/g, '    '),
+    text: l.trim(),
+    key: tokenize(l).join('\u0001'),
+  }));
+}
+function charDiff(a, b) {
+  const ops = lcsOps(a.length, b.length, (i, j) => a[i] === b[j]);
+  let ha = '', hb = '', runA = '', runB = '';
+  const flushA = () => { if (runA) { ha += `<mark>${esc(runA)}</mark>`; runA = ''; } };
+  const flushB = () => { if (runB) { hb += `<mark>${esc(runB)}</mark>`; runB = ''; } };
+  for (const [op, i, j] of ops) {
+    if (op === '=') { flushA(); flushB(); ha += esc(a[i]); hb += esc(b[j]); }
+    else if (op === '-') runA += a[i];
+    else runB += b[j];
+  }
+  flushA(); flushB();
+  return [ha, hb];
+}
+function diffHTML(input, code) {
+  const a = prepLines(input), b = prepLines(code);
+  const ops = lcsOps(a.length, b.length, (i, j) => a[i].key === b[j].key);
+  const row = (cls, indent, html) =>
+    `<div class="dl ${cls}"><span class="mk">${cls === 'del' ? '−' : cls === 'ins' ? '+' : ''}</span><span class="tx">${esc(indent)}${html}</span></div>`;
+  const rows = [];
+  let k = 0;
+  while (k < ops.length) {
+    if (ops[k][0] === '=') { const l = b[ops[k][2]]; rows.push(row('eq', l.indent, esc(l.text))); k++; continue; }
+    const dels = [], ins = [];
+    while (k < ops.length && ops[k][0] !== '=') { if (ops[k][0] === '-') dels.push(a[ops[k][1]]); else ins.push(b[ops[k][2]]); k++; }
+    const n = Math.min(dels.length, ins.length);
+    for (let x = 0; x < n; x++) {
+      const [hd, hi] = charDiff(dels[x].text, ins[x].text);
+      rows.push(row('del', dels[x].indent, hd), row('ins', ins[x].indent, hi));
+    }
+    for (const l of dels.slice(n)) rows.push(row('del', l.indent, `<mark>${esc(l.text)}</mark>`));
+    for (const l of ins.slice(n)) rows.push(row('ins', l.indent, `<mark>${esc(l.text)}</mark>`));
+  }
+  return `<div class="diff" role="group" aria-label="差分">${rows.join('')}</div>`;
+}
+
+// =====================================================================
+// シンタックスハイライト（表示用）
+// =====================================================================
+const KW = new Set('as break const continue else enum false fn for if impl in let loop match mod move mut pub ref return self Self static struct true type use where while'.split(' '));
+const TY = new Set('i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize f32 f64 bool char str String Vec Option Result'.split(' '));
+function hl(code) {
+  const re = /(\/\/[^\n]*)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\\n])')|('[A-Za-z_]\w*)|(\d[\d_]*(?:\.\d+)?)|([A-Za-z_]\w*!)|([A-Za-z_]\w*)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    const t = m[0];
+    let cls = null;
+    if (m[1]) cls = 'c-com';
+    else if (m[2] || m[3]) cls = 'c-str';
+    else if (m[4]) cls = 'c-lbl';
+    else if (m[5]) cls = 'c-num';
+    else if (m[6]) cls = 'c-mac';
+    else if (KW.has(t)) cls = 'c-kw';
+    else if (TY.has(t)) cls = 'c-ty';
+    out += cls ? `<span class="${cls}">${esc(t)}</span>` : esc(t);
+    last = re.lastIndex;
+  }
+  return out + esc(code.slice(last));
+}
+
+// =====================================================================
+// 画面切り替え
+// =====================================================================
+const app = $('#app');
+let view = 'home';
+let viewArg = null;
+let lastResult = null;
+let timerId = 0;
+let settingsOpen = false;
+
+function go(v, arg = null) {
+  clearInterval(timerId);
+  view = v; viewArg = arg;
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  clearInterval(timerId);
+  const st = streakDays();
+  $('#streak-pill').innerHTML = st ? `🔥 <b>${st}</b><span> 日連続</span>` : '';
+  if (view === 'cards') renderCards(viewArg);
+  else if (view === 'drill') startItem();
+  else if (view === 'result') renderResult();
+  else renderHome();
+}
+
+// =====================================================================
+// トップ
+// =====================================================================
+function meter(unit, mode) {
+  const items = itemsOf(unit, mode);
+  if (!items.length) return '';
+  let ok = 0, weak = 0;
+  for (const it of items) { const s = stOf(it); if (s?.st === 'ok') ok++; else if (s?.st === 'weak') weak++; }
+  return `<div class="meter"><span>${MODES[mode].label}</span>
+    <div class="bar" role="img" aria-label="${MODES[mode].label} 正解 ${ok} 苦手 ${weak} 全 ${items.length}">
+      <i class="ok" style="width:${(ok / items.length) * 100}%"></i><i class="weak" style="width:${(weak / items.length) * 100}%"></i>
+    </div><span class="num">${ok} / ${items.length}</span></div>`;
+}
+function renderHome() {
+  const d = dayRec();
+  const plan = planToday();
+  const weakAll = allItems().filter(isWeak).length;
+  const nToday = plan.fresh.length + plan.due.length;
+  const set = S.settings;
+  const ses = S.session;
+  const resume = ses ? `<div class="banner"><div><b>中断中：</b>${esc(ses.title)}（${Math.min(ses.pos + 1, ses.queue.length)} / ${ses.queue.length} 問目から）</div>
+      <div class="actions"><button class="primary" data-act="resume">続きから再開</button><button data-act="discard">破棄</button></div></div>` : '';
+  const doneNote = nToday === 0
+    ? `<p class="today-note note good">今日のノルマは達成！ 下の単元から好きなだけ追加で練習できます。</p>`
+    : `<p class="today-note muted">新規 ${plan.fresh.length} 問 ＋ 苦手の復習 ${plan.due.length} 問。間違えた問題はセッションの最後と明日にもう一度出ます。</p>`;
+  const unitsHTML = UNITS.map(u => {
+    const weakN = planWeak(u.id).length;
+    return `<section class="card unit">
+      <div class="unit-head"><h3>${esc(u.title)}</h3><span class="muted">${esc(u.summary)}</span></div>
+      <div class="meters">${MODE_ORDER.map(m => meter(u.id, m)).join('')}</div>
+      <div class="actions">
+        <button class="primary" data-act="cards" data-unit="${u.id}">手本カード → ドリル</button>
+        ${MODE_ORDER.map(m => `<button data-act="drill" data-unit="${u.id}" data-mode="${m}" title="${MODES[m].desc}">${MODES[m].label}</button>`).join('')}
+        <button data-act="weak-unit" data-unit="${u.id}" ${weakN ? '' : 'disabled'}>この単元の苦手（${weakN}）</button>
+      </div>
+    </section>`;
+  }).join('');
+  app.innerHTML = `
+    ${resume}
+    <section class="card">
+      <div class="stats">
+        <div class="stat"><b>${streakDays()}</b><span>日連続</span></div>
+        <div class="stat"><b>${Math.min(d.fresh, set.newPerDay)}<small> / ${set.newPerDay}</small></b><span>今日の新規</span></div>
+        <div class="stat"><b>${plan.due.length}</b><span>苦手の復習待ち</span></div>
+        <div class="stat"><b>${d.n ? pct(d.ok, d.n) + '<small>%</small>' : '—'}</b><span>今日の正解率（${d.n} 回）</span></div>
+      </div>
+      ${doneNote}
+      <div class="actions">
+        <button class="primary" data-act="today" ${nToday ? '' : 'disabled'}>今日のノルマを始める</button>
+        <button data-act="weak-all" ${weakAll ? '' : 'disabled'}>苦手をまとめて復習（${weakAll}）</button>
+      </div>
+      <p class="muted" style="font-size:.8rem;margin-top:12px">最終実施日：${lastDay() || 'まだありません'}</p>
+    </section>
+
+    <h2 class="section-title">単元</h2>
+    ${unitsHTML}
+    <div class="legend"><span><i style="background:var(--ok)"></i>正解済み</span><span><i style="background:var(--warn)"></i>苦手</span><span><i style="background:var(--bar-bg)"></i>未実施</span></div>
+
+    <section class="card upcoming" style="margin-top:16px">
+      <h3 style="font-size:1rem">準備中（v0.2 以降）</h3>
+      <ul class="muted">${META.upcoming.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    </section>
+
+    <h2 class="section-title">設定</h2>
+    <section class="card">
+      <details class="settings">
+        <summary>設定とバックアップ</summary>
+        <div class="form-grid">
+          <label for="s-new">1日の新規ノルマ</label>
+          <div><input id="s-new" type="number" min="1" max="50" value="${set.newPerDay}"> 問</div>
+          <label for="s-size">1セッションの問題数（単元ドリル）</label>
+          <div><input id="s-size" type="number" min="3" max="60" value="${set.sessionSize}"> 問</div>
+          <label for="s-hide">写経の手本を自動で隠す</label>
+          <div><select id="s-hide">
+            ${[[0, '手動（「覚えた」ボタン）'], [3, '3秒後'], [5, '5秒後'], [10, '10秒後'], [20, '20秒後']].map(([v, t]) => `<option value="${v}" ${+set.autoHide === v ? 'selected' : ''}>${t}</option>`).join('')}
+          </select></div>
+          <label for="s-retry">惜しい（1文字違い）ときの再入力</label>
+          <div><input id="s-retry" type="checkbox" ${set.allowRetry ? 'checked' : ''}> 1回だけ直せる</div>
+        </div>
+        <div class="actions">
+          <button data-act="export">進捗を書き出す（JSON）</button>
+          <button data-act="import">進捗を読み込む</button>
+          <button data-act="reset" class="danger">進捗をリセット</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+        </div>
+        <p class="muted" style="font-size:.8rem;margin-top:10px">進捗はこのブラウザの localStorage に保存されます。別のブラウザ・PC に移るときは書き出し → 読み込みで引き継げます。</p>
+        ${storageOK ? '' : '<p class="note warn">localStorage に保存できません（プライベートモード等）。このタブを閉じると進捗は消えます。</p>'}
+      </details>
+    </section>`;
+
+  const num = (el, lo, hi, key) => el.addEventListener('change', () => {
+    const v = Math.max(lo, Math.min(hi, parseInt(el.value, 10) || DEFAULTS[key]));
+    S.settings[key] = v; el.value = v; save(); renderHome();
+  });
+  num($('#s-new'), 1, 50, 'newPerDay');
+  num($('#s-size'), 3, 60, 'sessionSize');
+  $('#s-hide').addEventListener('change', e => { S.settings.autoHide = +e.target.value; save(); });
+  $('#s-retry').addEventListener('change', e => { S.settings.allowRetry = e.target.checked; save(); });
+  $('#import-file').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const data = JSON.parse(r.result);
+        if (!data || typeof data.items !== 'object') throw new Error('bad');
+        S = sanitize(data); save(); renderHome(); toast('進捗を読み込みました');
+      } catch (err) { toast('読み込めませんでした（形式が違います）'); }
+    };
+    r.readAsText(f);
+  });
+  const det = $('details.settings');
+  det.open = settingsOpen;
+  det.addEventListener('toggle', () => { settingsOpen = det.open; });
+}
+
+// =====================================================================
+// 手本カード
+// =====================================================================
+function renderCards(unitId) {
+  const u = UNIT_MAP.get(unitId);
+  if (!u) return go('home');
+  app.innerHTML = `
+    <div class="page-head">
+      <div><button class="link" data-act="home">← トップへ</button></div>
+      <h2>${esc(u.title)}の手本カード</h2>
+      <p class="muted">1枚ずつ、コードを目で追ってから下のドリルへ。写経モードでは、ここにある形をそのまま「見ないで」書きます。</p>
+    </div>
+    ${u.cards.map((c, i) => `<article class="card mcard">
+      <h3><span class="n">${pad(i + 1)}</span>${esc(c.title)}</h3>
+      <pre class="code">${hl(c.code)}</pre>
+      <p>${esc(c.explain)}</p>
+    </article>`).join('')}
+    <div class="sticky-actions"><div class="actions">
+      ${MODE_ORDER.map((m, i) => `<button class="${i === 0 ? 'primary' : ''}" data-act="drill" data-unit="${u.id}" data-mode="${m}">${MODES[m].label}ドリル開始（${itemsOf(u.id, m).length}問）</button>`).join('')}
+    </div></div>`;
+}
+
+// =====================================================================
+// セッション
+// =====================================================================
+function startSession(title, items) {
+  if (!items.length) { toast('いま出題できる問題はありません'); return; }
+  S.session = { title, queue: items.map(it => ({ id: it.id, mode: it.mode })), pos: 0, results: [], requeued: [] };
+  save();
+  go('drill');
+}
+function finishSession() {
+  const ses = S.session;
+  lastResult = { title: ses.title, results: ses.results.slice() };
+  S.session = null;
+  save();
+  go('result');
+}
+
+// =====================================================================
+// ドリル
+// =====================================================================
+let D = null; // 表示中の問題の状態
+
+function startItem() {
+  const ses = S.session;
+  if (!ses) return go('home');
+  if (ses.pos >= ses.queue.length) return finishSession();
+  const it = ses.queue[ses.pos];
+  const q = QMAP.get(it.id);
+  D = {
+    it, q, num: ses.pos + 1,
+    phase: it.mode === 'shakyo' ? 'memorize' : 'answer',
+    retrying: false, retryUsed: false,
+    input: '', values: [], first: null, res: null, event: null,
+  };
+  drawDrill();
+}
+
+function drawDrill() {
+  clearInterval(timerId);
+  const ses = S.session || { queue: [D.it], title: '' };
+  const total = Math.max(ses.queue.length, D.num);
+  const { it, q } = D;
+  const s = stOf(it);
+  app.innerHTML = `
+    <section class="drill">
+      <div class="drill-top">
+        <button class="link" data-act="quit">← 中断してトップへ</button>
+        <span class="count">${esc(ses.title)}　${D.num} / ${total}</span>
+      </div>
+      <div class="bar"><i class="cur" style="width:${((D.num - 1) / total) * 100}%"></i></div>
+      <div class="qmeta">
+        <span class="badge mode">${MODES[it.mode].label}</span>
+        <span class="badge">${esc(UNIT_MAP.get(q.unit).title)}</span>
+        ${q.tags.map(t => `<span class="badge">${esc(t)}</span>`).join('')}
+        ${it.re ? '<span class="badge warn">再出題</span>' : (s?.st === 'weak' && D.phase !== 'judged' ? '<span class="badge warn">苦手</span>' : '')}
+      </div>
+      <h2 class="prompt">${esc(q.prompt)}</h2>
+      <div id="stage"></div>
+      <div id="feedback"></div>
+      <div class="actions" id="actions"></div>
+      <p class="hint" id="hint"></p>
+    </section>`;
+  if (it.mode === 'shakyo') drawShakyo();
+  else if (it.mode === 'fill') drawFill();
+  else drawRead();
+}
+
+function setActions(buttons, hint) {
+  $('#actions').innerHTML = buttons.map(b => `<button id="${b.id}" class="${b.primary ? 'primary' : ''}">${b.label}</button>`).join('');
+  for (const b of buttons) $('#' + b.id).addEventListener('click', b.on);
+  $('#hint').innerHTML = hint || '';
+}
+function nextButton() {
+  const ses = S.session;
+  const last = !ses || ses.pos >= ses.queue.length;
+  return { id: 'btn-next', label: last ? '結果を見る →' : '次へ →', primary: true, on: () => (S.session ? startItem() : go('home')) };
+}
+function focusPrimary() { const b = $('#actions .primary'); if (b) b.focus(); }
+
+// ---------- 判定の記録（初回のみ進捗に反映。再入力は練習扱い）
+function commit(res) {
+  if (!D.retrying) {
+    D.first = res;
+    D.event = record(D.it, res.kind === 'correct');
+    const ses = S.session;
+    if (ses) {
+      ses.pos++;
+      ses.results.push({ id: D.it.id, mode: D.it.mode, res: res.kind });
+      const k = keyOf(D.it);
+      if (res.kind !== 'correct' && !ses.requeued.includes(k)) {
+        ses.requeued.push(k);
+        ses.queue.push({ id: D.it.id, mode: D.it.mode, re: true });
+      }
+    }
+  } else {
+    D.retryUsed = true;
+    const ses = S.session;
+    const r = ses && ses.results[ses.results.length - 1];
+    if (r) r.res = res.kind === 'correct' ? 'fixed' : 'wrong';
+  }
+  save();
+  D.res = res;
+  D.retrying = false;
+  D.phase = 'judged';
+}
+
+function verdictHTML() {
+  const r = D.res;
+  const fixed = D.retryUsed;
+  let cls, icon, title, sub = '';
+  if (r.kind === 'correct' && !fixed) {
+    cls = 'ok'; icon = '◎'; title = '正解！';
+    if (r.exact === false) sub = '（空白・インデント・改行の違いは無視しています）';
+  } else if (r.kind === 'correct' && fixed) {
+    cls = 'ok'; icon = '○'; title = '直せた！'; sub = '1回目で書けるまで苦手リストで復習します';
+  } else if (r.kind === 'close') {
+    cls = 'close'; icon = '△'; title = '惜しい！'; sub = '1文字だけ違います';
+  } else {
+    cls = 'ng'; icon = '×'; title = r.gaveUp ? '答えを確認' : '不正解';
+  }
+  let html = `<div class="verdict ${cls}"><span class="icon" aria-hidden="true">${icon}</span><span>${title} <span class="sub">${sub}</span></span></div>`;
+  const ev = D.event;
+  if (ev && !fixed) {
+    if (ev.type === 'graduated') html += `<p class="note good">🎓 苦手を卒業しました！</p>`;
+    else if (ev.type === 'weak') html += `<p class="note warn">苦手リストに入りました。このセッションの最後と、明日もう一度出ます。</p>`;
+    else if (ev.type === 'progress') html += `<p class="note">${ev.counted ? '苦手の連続正解 1 回目。' : '今日の分はもう数えています。'}別の日にもう 1 回正解すると卒業です。</p>`;
+  }
+  if (r.fullwidth) html += `<p class="note warn">全角の文字（記号・スペース・かぎかっこ等）が混ざっています。IME をオフにして半角で入力しよう。</p>`;
+  return html;
+}
+function explainHTML() { return `<div class="explain"><b>ポイント</b>${esc(D.q.explain)}</div>`; }
+
+// ---------- 写経
+function drawShakyo() {
+  const { q } = D;
+  const stage = $('#stage');
+  if (D.phase === 'memorize') {
+    stage.innerHTML = `<div class="stage-label"><span>手本（覚えたら隠して、見ないで書く）</span><span class="timer" id="timer">0 秒</span></div><pre class="code">${hl(q.code)}</pre>`;
+    const auto = +S.settings.autoHide;
+    setActions([{ id: 'btn-hide', label: '覚えた（隠して書く）', primary: true, on: hideModel }],
+      auto ? `${auto} 秒で自動的に隠れます。<kbd>Enter</kbd> ですぐ隠せます。` : '<kbd>Enter</kbd> でも隠せます。');
+    const t0 = Date.now();
+    timerId = setInterval(() => {
+      const sec = Math.floor((Date.now() - t0) / 1000);
+      const el = $('#timer');
+      if (!el) return clearInterval(timerId);
+      el.textContent = auto ? `${sec} 秒（あと ${Math.max(0, auto - sec)} 秒）` : `${sec} 秒`;
+      if (auto && sec >= auto) hideModel();
+    }, 250);
+    focusPrimary();
+    return;
+  }
+  if (D.phase === 'answer' || D.retrying) {
+    const lines = q.code.split('\n').length;
+    stage.innerHTML = `<div class="stage-label"><span>${D.retrying ? '差分を見て直そう（1回だけ）' : '見ないで書く'}</span><span>Tab でインデント</span></div>
+      <textarea id="ta" class="code-input" rows="${Math.max(5, lines + 2)}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="コード入力" placeholder="ここにコードを書く"></textarea>`;
+    const ta = $('#ta');
+    ta.value = D.input;
+    setupEditor(ta);
+    if (!D.retrying) $('#feedback').innerHTML = '';
+    setActions(D.retrying
+      ? [{ id: 'btn-judge', label: '直して判定', primary: true, on: submitShakyo }]
+      : [{ id: 'btn-judge', label: '判定する', primary: true, on: submitShakyo },
+         { id: 'btn-giveup', label: 'わからない（答えを見る）', on: () => submitShakyo(true) }],
+      '<kbd>Ctrl</kbd>+<kbd>Enter</kbd> で判定 ・ <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> でインデント ・ <kbd>Esc</kbd> で入力欄から抜ける');
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    return;
+  }
+  // judged
+  const r = D.res;
+  stage.innerHTML = '';
+  let html = verdictHTML();
+  if (r.kind !== 'correct') {
+    html += `<div class="block-title"><span>差分</span><span class="lg-del">− あなたの入力</span><span class="lg-ins">+ 正解</span></div>${diffHTML(D.input, q.code)}`;
+  }
+  html += `<div class="block-title">正解コード</div><pre class="code">${hl(q.code)}</pre>${explainHTML()}`;
+  $('#feedback').innerHTML = html;
+  const canRetry = r.kind === 'close' && S.settings.allowRetry && !D.retryUsed;
+  setActions(canRetry
+    ? [{ id: 'btn-retry', label: 'もう1回だけ直す', primary: true, on: () => { D.retrying = true; drawShakyoRetry(); } }, { ...nextButton(), primary: false }]
+    : [nextButton()],
+  canRetry ? '差分を見ながら、自分の入力を直してみよう。直しても記録は「苦手」のままです。' : '<kbd>Enter</kbd> で次へ');
+  focusPrimary();
+}
+function drawShakyoRetry() {
+  // 差分は残したまま、入力欄だけ開き直す
+  const fb = $('#feedback').innerHTML;
+  drawShakyo();
+  $('#feedback').innerHTML = fb;
+}
+function hideModel() {
+  if (!D || D.phase !== 'memorize') return;
+  clearInterval(timerId);
+  D.phase = 'answer';
+  drawShakyo();
+}
+function submitShakyo(gaveUp) {
+  const ta = $('#ta');
+  D.input = ta ? ta.value : D.input;
+  let res;
+  if (gaveUp === true) res = { kind: 'wrong', gaveUp: true };
+  else {
+    if (!D.input.trim()) { toast('まだ何も書かれていません'); ta && ta.focus(); return; }
+    res = judgeCode(D.input, D.q.code);
+  }
+  res.fullwidth = hasFullwidthTrap(D.input, D.q.code);
+  commit(res);
+  drawShakyo();
+}
+
+// textarea をコードエディタっぽくする（Tab・自動インデント）
+function insertText(ta, text) {
+  ta.focus();
+  let ok = false;
+  try { ok = text ? document.execCommand('insertText', false, text) : document.execCommand('delete'); } catch (e) { ok = false; }
+  if (!ok) ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
+}
+function setupEditor(ta) {
+  ta.addEventListener('keydown', e => {
+    if (e.isComposing || e.keyCode === 229) return;
+    const v = ta.value, s = ta.selectionStart, en = ta.selectionEnd;
+    const lineStart = v.lastIndexOf('\n', s - 1) + 1;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') return; // グローバルで処理
+    if (e.key === 'Escape') { ta.blur(); return; }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      if (e.shiftKey) {
+        const n = (v.slice(lineStart).match(/^ {1,4}/) || [''])[0].length;
+        if (n) { ta.setSelectionRange(lineStart, lineStart + n); insertText(ta, ''); }
+      } else if (s !== en && v.slice(s, en).includes('\n')) {
+        const block = v.slice(lineStart, en).replace(/^/gm, '    ');
+        ta.setSelectionRange(lineStart, en); insertText(ta, block);
+      } else insertText(ta, '    ');
+      return;
+    }
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      const line = v.slice(lineStart, s);
+      let indent = line.match(/^ */)[0];
+      if (/\{\s*$/.test(line)) indent += '    ';
+      insertText(ta, '\n' + indent);
+      return;
+    }
+    if (e.key === '}' && s === en) {
+      const before = v.slice(lineStart, s);
+      if (/^ {4,}$/.test(before)) { e.preventDefault(); ta.setSelectionRange(s - 4, s); insertText(ta, '}'); }
+    }
+  });
+}
+
+// ---------- 穴埋め
+function fillParts(q) {
+  // ["text", "answer", "text", "answer", ..., "text"]
+  return q.fill.split(/⟦([\s\S]*?)⟧/);
+}
+function drawFill() {
+  const { q } = D;
+  const parts = fillParts(q);
+  const judged = D.phase === 'judged';
+  const marks = judged ? D.res.marks : null;
+  let html = '';
+  let bi = 0;
+  parts.forEach((p, i) => {
+    if (i % 2 === 0) { html += hl(p); return; }
+    const k = bi++;
+    const w = Math.max(2, [...p].length) + 1;
+    const val = D.values[k] ?? '';
+    let cls = 'blank', dis = '';
+    if (judged) { cls += marks[k] ? ' ok' : ' ng'; dis = 'disabled'; }
+    if (D.retrying && D.res && !D.res.marks[k]) { cls = 'blank ng editing'; dis = ''; }
+    else if (D.retrying) { cls = 'blank ok'; dis = 'disabled'; }
+    html += `<input class="${cls}" data-k="${k}" style="width:${w}ch" value="${esc(val)}" ${dis} spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="空欄 ${k + 1}">`;
+    if (judged && !marks[k]) html += `<span class="blank-ans">→${esc(p)}</span>`;
+  });
+  $('#stage').innerHTML = `<div class="stage-label"><span>空欄を埋める（${bi} か所）</span></div><pre class="code">${html}</pre>`;
+  const inputs = [...document.querySelectorAll('input.blank')];
+  inputs.forEach((inp, idx) => {
+    inp.addEventListener('input', () => { D.values[+inp.dataset.k] = inp.value; });
+    inp.addEventListener('keydown', e => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter' && !(e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        const next = inputs.slice(idx + 1).find(x => !x.disabled);
+        if (next) next.focus(); else submitFill();
+      }
+    });
+  });
+
+  if (!judged) {
+    if (!D.retrying) $('#feedback').innerHTML = '';
+    setActions(D.retrying
+      ? [{ id: 'btn-judge', label: '直して判定', primary: true, on: submitFill }]
+      : [{ id: 'btn-judge', label: '判定する', primary: true, on: submitFill },
+         { id: 'btn-giveup', label: 'わからない（答えを見る）', on: () => submitFill(true) }],
+      '<kbd>Enter</kbd> で次の空欄へ（最後の空欄なら判定） ・ <kbd>Ctrl</kbd>+<kbd>Enter</kbd> で判定');
+    const first = inputs.find(x => !x.disabled);
+    if (first) first.focus();
+    return;
+  }
+  const r = D.res;
+  $('#feedback').innerHTML = verdictHTML() + `<div class="block-title">正解コード</div><pre class="code">${hl(q.code)}</pre>` + explainHTML();
+  const canRetry = r.kind === 'close' && S.settings.allowRetry && !D.retryUsed;
+  setActions(canRetry
+    ? [{ id: 'btn-retry', label: 'もう1回だけ直す', primary: true, on: () => { D.retrying = true; D.phase = 'answer'; const fb = $('#feedback').innerHTML; drawFill(); $('#feedback').innerHTML = fb; } },
+       { ...nextButton(), primary: false }]
+    : [nextButton()],
+  canRetry ? '赤い空欄だけ直せます。直しても記録は「苦手」のままです。' : '<kbd>Enter</kbd> で次へ');
+  focusPrimary();
+}
+function submitFill(gaveUp) {
+  const answers = fillParts(D.q).filter((_, i) => i % 2 === 1);
+  document.querySelectorAll('input.blank').forEach(inp => { D.values[+inp.dataset.k] = inp.value; });
+  const vals = answers.map((_, k) => D.values[k] ?? '');
+  if (gaveUp !== true && D.phase !== 'judged' && vals.every(v => !v.trim())) { toast('空欄に入力してから判定しよう'); return; }
+  const marks = answers.map((a, k) => gaveUp !== true && sameTokens(tokenize(vals[k]), tokenize(a)));
+  let kind = 'wrong';
+  if (marks.every(Boolean)) kind = 'correct';
+  else if (gaveUp !== true) {
+    let dist = 0;
+    answers.forEach((a, k) => { if (!marks[k]) dist += vals[k].trim() ? editDist(tokenize(vals[k]).join(''), tokenize(a).join('')) : 2; });
+    if (dist <= 1) kind = 'close';
+  }
+  const res = { kind, marks, gaveUp: gaveUp === true, fullwidth: vals.some(v => FULLWIDTH.test(v)) };
+  commit(res);
+  drawFill();
+}
+
+// ---------- 読み
+function drawRead() {
+  const { q } = D;
+  const multi = q.answer.includes('\n');
+  const judged = D.phase === 'judged';
+  $('#stage').innerHTML = `<pre class="code">${hl(q.code)}</pre>
+    <div class="read-answer">
+      <label for="ans">出力${multi ? '（複数行。1行ずつ改行して書く）' : ''}</label>
+      ${multi
+        ? `<textarea id="ans" rows="${Math.max(3, q.answer.split('\n').length + 1)}" spellcheck="false" autocapitalize="off" ${judged ? 'readonly' : ''}></textarea>`
+        : `<input id="ans" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" ${judged ? 'readonly' : ''}>`}
+    </div>`;
+  const ans = $('#ans');
+  ans.value = D.input;
+  if (!judged) {
+    ans.addEventListener('keydown', e => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter' && !multi && !(e.ctrlKey || e.metaKey)) { e.preventDefault(); submitRead(); }
+    });
+    $('#feedback').innerHTML = '';
+    setActions([{ id: 'btn-judge', label: '判定する', primary: true, on: submitRead },
+                { id: 'btn-giveup', label: 'わからない（答えを見る）', on: () => submitRead(true) }],
+      multi ? '<kbd>Ctrl</kbd>+<kbd>Enter</kbd> で判定' : '<kbd>Enter</kbd> で判定');
+    ans.focus();
+    return;
+  }
+  $('#feedback').innerHTML = verdictHTML() + `
+    <div class="output-pair">
+      <div><div class="block-title">正しい出力</div><pre class="code">${esc(q.answer)}</pre></div>
+      <div><div class="block-title">あなたの答え</div><pre class="code">${esc(normOutput(D.input) || '（空）')}</pre></div>
+    </div>` + explainHTML();
+  setActions([nextButton()], '<kbd>Enter</kbd> で次へ');
+  focusPrimary();
+}
+function submitRead(gaveUp) {
+  D.input = $('#ans').value;
+  if (gaveUp !== true && !D.input.trim()) { toast('答えを入力してから判定しよう'); return; }
+  const ok = gaveUp !== true && normOutput(D.input) === normOutput(D.q.answer);
+  commit({ kind: ok ? 'correct' : 'wrong', gaveUp: gaveUp === true, fullwidth: FULLWIDTH.test(D.input) });
+  drawRead();
+}
+
+// =====================================================================
+// 結果
+// =====================================================================
+function renderResult() {
+  if (!lastResult) return go('home');
+  const { title, results } = lastResult;
+  const correct = results.filter(r => r.res === 'correct').length;
+  const d = dayRec();
+  const missedKeys = [...new Set(results.filter(r => r.res !== 'correct').map(keyOf))];
+  const missed = missedKeys.map(fromKey).filter(it => QMAP.has(it.id));
+  app.innerHTML = `
+    <div class="page-head">
+      <h2>おつかれさま！</h2>
+      <p class="muted">${esc(title)}</p>
+    </div>
+    <section class="card">
+      <div class="score"><b>${pct(correct, results.length)}%</b><span>このセッション：${correct} / ${results.length} 回 正解（再出題を含む）</span></div>
+      <p class="muted" style="margin-top:8px">今日の正解率 ${pct(d.ok, d.n)}%（${d.ok} / ${d.n} 回） ・ 苦手リスト 合計 ${allItems().filter(isWeak).length} 件</p>
+      <div class="actions">
+        <button class="primary" data-act="again-missed" ${missed.length ? '' : 'disabled'}>苦手だけもう1周（${missed.length}）</button>
+        <button data-act="home">トップへ</button>
+      </div>
+    </section>
+    <h2 class="section-title">間違えた問題</h2>
+    ${missed.length ? `<ul class="miss-list">${missed.map(it => {
+      const q = QMAP.get(it.id);
+      const s = stOf(it);
+      return `<li><details><summary><span class="badge mode">${MODES[it.mode].label}</span><span>${esc(q.prompt)}</span>${s?.st === 'weak' ? '<span class="badge warn">苦手</span>' : ''}</summary>
+        <pre class="code">${hl(q.code)}</pre>${q.answer && it.mode === 'read' ? `<div class="block-title">出力</div><pre class="code">${esc(q.answer)}</pre>` : ''}
+        <div class="explain"><b>ポイント</b>${esc(q.explain)}</div></details></li>`;
+    }).join('')}</ul>` : '<div class="card empty">全問正解！ ミスはありませんでした。</div>'}`;
+  lastResult.missed = missed;
+  focusPrimary();
+}
+
+// =====================================================================
+// イベント
+// =====================================================================
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const act = b.dataset.act, unit = b.dataset.unit, mode = b.dataset.mode;
+  switch (act) {
+    case 'home': go('home'); break;
+    case 'cards': go('cards', unit); break;
+    case 'drill': startSession(`${UNIT_MAP.get(unit).title} ・ ${MODES[mode].label}`, planUnit(unit, mode)); break;
+    case 'today': { const p = planToday(); startSession('今日のノルマ', [...p.due, ...p.fresh]); break; }
+    case 'weak-all': startSession('苦手の復習', planWeak()); break;
+    case 'weak-unit': startSession(`${UNIT_MAP.get(unit).title} ・ 苦手の復習`, planWeak(unit)); break;
+    case 'again-missed': startSession('苦手だけもう1周', lastResult?.missed || []); break;
+    case 'resume': go('drill'); break;
+    case 'discard': if (confirm('中断中のセッションを破棄しますか？（解答済みの記録は残ります）')) { S.session = null; save(); renderHome(); } break;
+    case 'quit': go('home'); break;
+    case 'export': {
+      const blob = new Blob([JSON.stringify({ ...S, session: null }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `rust-drill-progress-${today()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      break;
+    }
+    case 'import': $('#import-file').click(); break;
+    case 'reset':
+      if (confirm('すべての進捗（正解・苦手・連続日数）を消去します。よろしいですか？')) {
+        S = sanitize({ settings: S.settings }); save(); renderHome(); toast('進捗をリセットしました');
+      }
+      break;
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (view !== 'drill' || !D) return;
+  const typing = e.target.matches('textarea, input');
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    if (D.phase === 'memorize') hideModel();
+    else if (D.phase === 'answer' || D.retrying) $('#btn-judge')?.click();
+    else $('#actions .primary')?.click();
+    return;
+  }
+  if (D.phase === 'memorize' && !typing && (e.key === ' ' || e.key === 'Enter') && e.target === document.body) {
+    e.preventDefault(); hideModel();
+  }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
