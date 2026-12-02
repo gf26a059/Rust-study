@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "anthropic.claude-code",
+    "rust-lang.rust-analyzer",
+    "ms-vscode.cpptools",
+    "ms-vscode-remote.remote-wsl"
+  ]
+}
